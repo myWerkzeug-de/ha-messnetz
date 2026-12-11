@@ -41,14 +41,16 @@ _LOGGER = logging.getLogger(__name__)
 ZUSTAENDE = ["bereit", "gesendet", "kein_wert", "schluessel_falsch", "pausiert", "abgelehnt", "zu_schnell", "server", "keine_verbindung"]
 
 
-def wert_lesen(zustand: State | None, jetzt: datetime, grenze: tuple[float, float], mhz_moeglich: bool = False) -> float | None:
-    """Gibt den Sensorwert zurück, wenn er frisch und plausibel ist, sonst None."""
-    if zustand is None or zustand.state in (STATE_UNAVAILABLE, STATE_UNKNOWN, ""):
-        return None
+def wert_pruefen(zustand: State | None, jetzt: datetime, grenze: tuple[float, float], mhz_moeglich: bool = False) -> tuple[float | None, str | None]:
+    """Gibt (Wert, None) zurück, wenn der Sensorwert frisch und plausibel ist, sonst (None, Grund)."""
+    if zustand is None:
+        return None, "Sensor nicht gefunden"
+    if zustand.state in (STATE_UNAVAILABLE, STATE_UNKNOWN, ""):
+        return None, "Sensor nicht verfügbar"
     try:
-        wert = float(zustand.state)
+        wert = float(str(zustand.state).strip().replace(",", "."))   # auch Dezimalkomma, z. B. aus Vorlagen-Sensoren
     except (TypeError, ValueError):
-        return None
+        return None, "keine Zahl"
     einheit = (zustand.attributes.get("unit_of_measurement") or "").strip()
     if mhz_moeglich and einheit == "mHz":
         wert /= 1000.0
@@ -56,10 +58,15 @@ def wert_lesen(zustand: State | None, jetzt: datetime, grenze: tuple[float, floa
         wert *= 1000.0
     gemeldet = getattr(zustand, "last_reported", None) or zustand.last_updated
     if (jetzt - gemeldet).total_seconds() > WERT_HOECHSTALTER_S:
-        return None
+        return None, "älter als 5 Minuten"
     if not grenze[0] <= wert <= grenze[1]:
-        return None
-    return round(wert, 4)
+        return None, "außerhalb des gültigen Bereichs"
+    return round(wert, 4), None
+
+
+def wert_lesen(zustand: State | None, jetzt: datetime, grenze: tuple[float, float], mhz_moeglich: bool = False) -> float | None:
+    """Gibt den Sensorwert zurück, wenn er frisch und plausibel ist, sonst None."""
+    return wert_pruefen(zustand, jetzt, grenze, mhz_moeglich)[0]
 
 
 def standort_grob(breite: float | None, laenge: float | None) -> tuple[float, float] | None:
@@ -111,6 +118,8 @@ class Melder:
         self.letzte_meldung: datetime | None = None
         self.gesendet = 0
         self.fehler: str | None = None
+        self.frequenz_grund: str | None = None   # warum die Frequenz zuletzt nicht mitging (None = gesendet)
+        self.spannung_grund: str | None = None
 
     @callback
     def hoeren(self, rueckruf: Callable[[], None]) -> Callable[[], None]:
@@ -147,9 +156,11 @@ class Melder:
 
     async def _senden(self, jetzt: datetime) -> None:
         inhalt: dict[str, float] = {}
-        if self._frequenz and (hz := wert_lesen(self.hass.states.get(self._frequenz), jetzt, (HZ_MIN, HZ_MAX), True)) is not None:
+        hz, self.frequenz_grund = wert_pruefen(self.hass.states.get(self._frequenz), jetzt, (HZ_MIN, HZ_MAX), True) if self._frequenz else (None, "nicht gewählt")
+        if hz is not None:
             inhalt["hz"] = hz
-        if self._spannung and (v := wert_lesen(self.hass.states.get(self._spannung), jetzt, (V_MIN, V_MAX))) is not None:
+        v, self.spannung_grund = wert_pruefen(self.hass.states.get(self._spannung), jetzt, (V_MIN, V_MAX)) if self._spannung else (None, "nicht gewählt")
+        if v is not None:
             inhalt["v"] = v
         if not inhalt:
             self._melden("kein_wert")

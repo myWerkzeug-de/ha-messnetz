@@ -53,4 +53,6 @@ class MessnetzStatus(SensorEntity):
             "letzte_meldung": m.letzte_meldung.isoformat() if m.letzte_meldung else None,
             "gesendet_seit_start": m.gesendet,
             "fehler": m.fehler,
+            "frequenz": "gesendet" if m.frequenz_grund is None else m.frequenz_grund,
+            "spannung": "gesendet" if m.spannung_grund is None else m.spannung_grund,
         }
