@@ -65,7 +65,7 @@
       },
       "takt": {
         "title": "Sendetakt und Standort",
-        "description": "Der Standort ist freiwillig. Er kommt aus den Home-Assistant-Einstellungen (Zuhause) und wird **vor dem Senden auf rund 10 km vergröbert** (0,1°). Auf der [Karte]({messnetz}) erscheint nur dieser grobe Punkt, nie deine Adresse.",
+        "description": "Der Standort ist freiwillig. Er kommt aus den Home-Assistant-Einstellungen (Zuhause) und wird **vor dem Senden auf rund 10 km vergröbert** (0,1°). Auf der Karte des Mitmach-Messnetzes erscheint nur dieser grobe Punkt, nie deine Adresse.",
         "data": {
           "takt": "Alle … Sekunden senden",
           "standort": "Groben Standort an myWerkzeug.de übermitteln"

@@ -65,7 +65,7 @@
       },
       "takt": {
         "title": "Send interval and location",
-        "description": "Location is optional. It comes from your Home Assistant home location and is **coarsened to about 10 km before sending** (0.1°). Only this rough point is shown on the [map]({messnetz}), never your address.",
+        "description": "Location is optional. It comes from your Home Assistant home location and is **coarsened to about 10 km before sending** (0.1°). Only this rough point is shown on the Mitmach-Messnetz map, never your address.",
         "data": {
           "takt": "Send every … seconds",
           "standort": "Send rough location to myWerkzeug.de"
