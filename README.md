@@ -16,10 +16,17 @@ Deutschland messen gemeinsam, wie stabil das Stromnetz gerade ist. Jede Station 
 - Bis zu **zehn Messgeräte**, jedes mit eigener Station
 - Schlüssel wird beim Einrichten direkt geprüft
 - Status-Sensor je Station zeigt, ob die Meldungen ankommen
-- Sendetakt einstellbar (Standard 10 Sekunden), Messgeräte später hinzufügen oder entfernen
+- Sendetakt einstellbar (Standard 10 Sekunden), Messgeräte später bearbeiten (anderes Gerät oder andere Sensoren, Name, Kartenpunkt), hinzufügen oder entfernen
 - Je Messgerät ein eigener Kartenpunkt (Breite, Länge) oder der grobe Zuhause-Standort, beides auf etwa 10 km vergröbert, damit die Station auf der Karte erscheint
 - Updates über HACS
 - Keine zusätzlichen Python-Pakete
+
+## So sieht das Messnetz mit vielen Stationen aus
+
+<img src="docs/messnetz-beispiel.webp" alt="Karte des Mitmach-Messnetzes mit 100, 200 und 300 simulierten Stationen" width="900">
+
+*Beispiel mit simulierten Stationen, keine echten Messungen. Nahe Stationen werden zu Gruppen zusammengefasst; der Ring zeigt, wie viele davon
+wie Freiburg (grün), etwas daneben (gelb) oder weit daneben (rot) messen. Die echte Karte: [myWerkzeug.de/netz/messnetz](https://www.mywerkzeug.de/netz/messnetz/)*
 
 ## Installation
 
@@ -67,7 +74,7 @@ Versatz wird auf myWerkzeug.de herausgerechnet, bewertet wird die Streuung (Gena
 Nur Messwerte: `{"hz": 49.987, "v": 231.4}` mit dem Stationsschlüssel an `https://www.mywerkzeug.de/api/netz_messung.php`.
 Werte, die älter als 5 Minuten oder unplausibel sind (Frequenz außerhalb 47–53 Hz, Spannung außerhalb 180–270 V), werden nicht
 gesendet. Nach einem abgelehnten Schlüssel oder einer pausierten Station wartet die Integration 5 Minuten bis zum nächsten Versuch.
-Nur wenn du unter „Konfigurieren → Kartenpunkt je Messgerät“ einen Punkt einträgst oder unter „Sendetakt und Standort“ den Zuhause-Standort einschaltest,
+Nur wenn du unter „Konfigurieren → Messgerät bearbeiten“ einen Punkt einträgst oder unter „Sendetakt und Standort“ den Zuhause-Standort einschaltest,
 kommen `breite` und `laenge` dazu, **vor dem Senden auf 0,1° gerundet** (rund 10 km), höchstens einmal pro Stunde. Ein eigener Kartenpunkt hat Vorrang.
 Auf myWerkzeug.de wählst du unter „Meine Messstationen“ je Station, ob der Punkt vom Messgerät übernommen wird oder ob du ihn dort selbst eingibst.
 Auf der Karte erscheinen nur der selbst gewählte Name, ein grober Ort (auf etwa 10 km gerundet) und die Messwerte.

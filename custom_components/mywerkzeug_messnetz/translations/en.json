@@ -65,7 +65,7 @@
         "description": "{anzahl} of at most {max} devices. Your stations on the map: [Messnetz]({messnetz}) · [Meine Messstationen]({stationen})",
         "menu_options": {
           "takt": "Send interval and location",
-          "standort": "Map point per device",
+          "bearbeiten": "Edit device (device, sensors, name, map point)",
           "hinzufuegen": "Add device",
           "entfernen": "Remove device"
         }
@@ -120,21 +120,29 @@
           "welches": "Device"
         }
       },
-      "standort": {
-        "title": "Map point per device",
-        "description": "Choose the device whose map point you want to set or change.",
+      "bearbeiten": {
+        "title": "Edit device",
+        "description": "Choose the device you want to change.",
         "data": {
           "welches": "Device"
         }
       },
-      "ort": {
-        "title": "Map point of the device",
-        "description": "Latitude and longitude in degrees, e.g. 48.1 and 9.8. Leave both empty to send no own point. The point is rounded to about 10 km before sending and takes precedence over the home location.",
+      "aendern": {
+        "title": "Edit device",
+        "description": "Choose another device or other sensors, change the name or set the map point. The station key stays, the station on myWerkzeug.de keeps its readings.",
         "data": {
+          "geraet": "Measuring device",
+          "frequenz": "Report grid frequency",
+          "spannung": "Report voltage",
+          "name": "Station name (optional)",
           "breite": "Latitude for the map (optional)",
           "laenge": "Longitude for the map (optional)"
         },
         "data_description": {
+          "geraet": "Devices with a frequency or voltage sensor are shown, e.g. a Shelly smart plug. Leave empty to pick sensors yourself.",
+          "frequenz": "Frequency is the same across the grid and is compared with Freiburg.",
+          "spannung": "Voltage is a local value at your socket.",
+          "name": "How the station appears in Home Assistant. Defaults to the device name.",
           "breite": "Own map point for this station, e.g. 48.1. Rounded to about 10 km before sending. Leave empty for no own point.",
           "laenge": "E.g. 9.8. Only together with the latitude."
         }

@@ -98,12 +98,15 @@ class _GeraetSchritte:
     _neu: dict[str, Any]
     _kandidaten: dict[str, list[str]]
 
-    def _geraet_schema(self, vorgabe: dict[str, Any]) -> vol.Schema:
+    def _geraet_schema(self, vorgabe: dict[str, Any], mit_schluessel: bool = True) -> vol.Schema:
+        schluessel = {
+            vol.Required(CONF_SCHLUESSEL, default=vorgabe.get(CONF_SCHLUESSEL, vol.UNDEFINED)): selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            )
+        } if mit_schluessel else {}
         return vol.Schema(
             {
-                vol.Required(CONF_SCHLUESSEL, default=vorgabe.get(CONF_SCHLUESSEL, vol.UNDEFINED)): selector.TextSelector(
-                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
-                ),
+                **schluessel,
                 vol.Optional(CONF_GERAET, description={"suggested_value": vorgabe.get(CONF_GERAET)}): selector.DeviceSelector(
                     selector.DeviceSelectorConfig(
                         entity=[
@@ -119,13 +122,14 @@ class _GeraetSchritte:
             }
         )
 
-    async def _geraet_pruefen(self, eingabe: dict[str, Any]) -> dict[str, str]:
+    async def _geraet_pruefen(self, eingabe: dict[str, Any], schluessel: str | None = None) -> dict[str, str]:
+        """Neues Messgerät prüfen; mit `schluessel` (Bearbeiten) bleibt der bekannte Schlüssel und wird nicht neu geprüft."""
         fehler: dict[str, str] = {}
-        k = str(eingabe.get(CONF_SCHLUESSEL, "")).strip()
+        k = schluessel or str(eingabe.get(CONF_SCHLUESSEL, "")).strip()
         self._neu = {**eingabe, CONF_SCHLUESSEL: k}
-        if not SCHLUESSEL_MUSTER.match(k):
+        if schluessel is None and not SCHLUESSEL_MUSTER.match(k):
             return {CONF_SCHLUESSEL: "schluessel_format"}
-        if any(g[CONF_SCHLUESSEL] == k for g in self._liste):
+        if schluessel is None and any(g[CONF_SCHLUESSEL] == k for g in self._liste):
             return {CONF_SCHLUESSEL: "schluessel_doppelt"}
         if not eingabe.get(CONF_MELDE_FREQUENZ) and not eingabe.get(CONF_MELDE_SPANNUNG):
             return {"base": "nichts_gewaehlt"}
@@ -148,6 +152,8 @@ class _GeraetSchritte:
                 self._neu[CONF_NAME] = (d.name_by_user or d.name) if d else "Messgerät"
         if fehler:
             return fehler
+        if schluessel is not None:
+            return {}
         if (f := await schluessel_pruefen(async_get_clientsession(self.hass), k)) is not None:
             return {CONF_SCHLUESSEL if f in ("schluessel_falsch", "station_pausiert") else "base": f}
         return {}
@@ -179,7 +185,7 @@ class _GeraetSchritte:
 
     def _uebernehmen(self, eingabe: dict[str, Any] | None = None) -> None:
         g = {**self._neu, **(eingabe or {})}
-        self._liste.append(
+        eintrag = (
             {
                 CONF_SCHLUESSEL: g[CONF_SCHLUESSEL],
                 CONF_NAME: str(g.get(CONF_NAME) or "Messgerät")[:40],
@@ -192,6 +198,10 @@ class _GeraetSchritte:
                 CONF_LAENGE: self._neu.get(CONF_LAENGE),
             }
         )
+        if getattr(self, "_ersetzen", None) is not None:
+            self._liste[self._ersetzen] = eintrag   # Bearbeiten: an derselben Stelle, gleicher Schlüssel
+        else:
+            self._liste.append(eintrag)
 
 
 class MessnetzConfigFlow(_GeraetSchritte, ConfigFlow, domain=DOMAIN):
@@ -249,17 +259,17 @@ class MessnetzConfigFlow(_GeraetSchritte, ConfigFlow, domain=DOMAIN):
 
 
 class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
-    """Optionen: Sendetakt, Kartenpunkt je Messgerät, Messgerät hinzufügen (bis zehn) oder entfernen."""
+    """Optionen: Sendetakt, Messgerät bearbeiten (Gerät, Sensoren, Name, Kartenpunkt), hinzufügen (bis zehn) oder entfernen."""
 
     def __init__(self) -> None:
-        self._wahl = 0
+        self._ersetzen: int | None = None
         self._neu = {}
         self._kandidaten = {}
         self._liste = []
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         self._liste = [dict(g) for g in self.config_entry.data.get(CONF_GERAETE, [])]
-        menue = ["takt", "standort"] + (["hinzufuegen"] if len(self._liste) < MAX_GERAETE else []) + (["entfernen"] if len(self._liste) > 1 else [])
+        menue = ["takt", "bearbeiten"] + (["hinzufuegen"] if len(self._liste) < MAX_GERAETE else []) + (["entfernen"] if len(self._liste) > 1 else [])
         return self.async_show_menu(step_id="init", menu_options=menue, description_placeholders={"anzahl": str(len(self._liste)), "max": str(MAX_GERAETE), **LINKS})
 
     async def async_step_takt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -275,34 +285,32 @@ class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
         )
         return self.async_show_form(step_id="takt", data_schema=schema, description_placeholders=LINKS)
 
-    async def async_step_standort(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Kartenpunkt je Messgerät: erst das Messgerät wählen (bei nur einem direkt weiter), dann Breite und Länge."""
+    async def async_step_bearbeiten(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Messgerät bearbeiten: anderes Gerät oder andere Sensoren, Name, Kartenpunkt. Der Stationsschlüssel bleibt."""
         if len(self._liste) == 1:
-            self._wahl = 0
-            return await self.async_step_ort()
+            self._ersetzen = 0
+            return await self.async_step_aendern()
         if user_input is not None:
-            self._wahl = int(user_input["welches"])
-            return await self.async_step_ort()
-        optionen = [
-            selector.SelectOptionDict(
-                value=str(i),
-                label=(g.get(CONF_NAME) or f"Messgerät {i + 1}") + (f" ({g[CONF_BREITE]:.1f} / {g[CONF_LAENGE]:.1f})" if g.get(CONF_BREITE) is not None and g.get(CONF_LAENGE) is not None else ""),
-            )
-            for i, g in enumerate(self._liste)
-        ]
-        return self.async_show_form(step_id="standort", data_schema=vol.Schema({vol.Required("welches"): selector.SelectSelector(selector.SelectSelectorConfig(options=optionen))}))
+            self._ersetzen = int(user_input["welches"])
+            return await self.async_step_aendern()
+        optionen = [selector.SelectOptionDict(value=str(i), label=g.get(CONF_NAME) or f"Messgerät {i + 1}") for i, g in enumerate(self._liste)]
+        return self.async_show_form(step_id="bearbeiten", data_schema=vol.Schema({vol.Required("welches"): selector.SelectSelector(selector.SelectSelectorConfig(options=optionen))}))
 
-    async def async_step_ort(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        g = self._liste[self._wahl]
+    async def async_step_aendern(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        alt = self._liste[self._ersetzen]
         fehler: dict[str, str] = {}
         if user_input is not None:
-            b, l, f_ort = ort_pruefen(user_input)
-            if f_ort:
-                fehler[CONF_BREITE] = f_ort
-            else:
-                g[CONF_BREITE], g[CONF_LAENGE] = b, l
+            fehler = await self._geraet_pruefen(user_input, schluessel=alt[CONF_SCHLUESSEL])
+            if not fehler:
+                if self._braucht_zuordnung():
+                    return await self.async_step_zuordnen()
+                self._uebernehmen()
                 return self._speichern()
-        return self.async_show_form(step_id="ort", data_schema=vol.Schema(_ort_felder(user_input or g)), errors=fehler)
+        vorgabe = user_input or {
+            CONF_GERAET: alt.get(CONF_GERAET), CONF_NAME: alt.get(CONF_NAME), CONF_BREITE: alt.get(CONF_BREITE), CONF_LAENGE: alt.get(CONF_LAENGE),
+            CONF_MELDE_FREQUENZ: alt.get(CONF_MELDE_FREQUENZ, True), CONF_MELDE_SPANNUNG: alt.get(CONF_MELDE_SPANNUNG, True),
+        }
+        return self.async_show_form(step_id="aendern", data_schema=self._geraet_schema(vorgabe, mit_schluessel=False), errors=fehler)
 
     async def async_step_hinzufuegen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         fehler: dict[str, str] = {}

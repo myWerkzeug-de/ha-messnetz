@@ -20,8 +20,8 @@ installieren → Home Assistant neu starten.
 3. Schlüssel einfügen, Messgerät wählen, ankreuzen, ob Frequenz und/oder Spannung gemeldet wird. Die Sensoren werden selbst gefunden;
    bei mehreren Phasen fragt die Einrichtung nach. Danach „Weiteres Messgerät hinzufügen“ (bis zehn) oder „Fertig“.
 
-Jede Station erscheint als eigenes Gerät mit einem Status-Sensor. Unter „Konfigurieren“: Sendetakt (Standard 10 s), Kartenpunkt je Messgerät oder grober Zuhause-Standort (freiwillig), Messgerät
-hinzufügen oder entfernen.
+Jede Station erscheint als eigenes Gerät mit einem Status-Sensor. Unter „Konfigurieren“: Sendetakt (Standard 10 s), Messgerät bearbeiten (anderes Gerät oder andere Sensoren, Name,
+Kartenpunkt), grober Zuhause-Standort (freiwillig), Messgerät hinzufügen oder entfernen.
 
 ## Was gesendet wird
 

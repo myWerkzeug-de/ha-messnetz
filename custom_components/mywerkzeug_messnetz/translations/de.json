@@ -65,7 +65,7 @@
         "description": "{anzahl} von höchstens {max} Messgeräten eingerichtet. Deine Stationen auf der Karte: [Mitmach-Messnetz]({messnetz}) · [Meine Messstationen]({stationen})",
         "menu_options": {
           "takt": "Sendetakt und Standort",
-          "standort": "Kartenpunkt je Messgerät",
+          "bearbeiten": "Messgerät bearbeiten (Gerät, Sensoren, Name, Kartenpunkt)",
           "hinzufuegen": "Messgerät hinzufügen",
           "entfernen": "Messgerät entfernen"
         }
@@ -120,21 +120,29 @@
           "welches": "Messgerät"
         }
       },
-      "standort": {
-        "title": "Kartenpunkt je Messgerät",
-        "description": "Wähle das Messgerät, dessen Punkt auf der Karte du setzen oder ändern willst.",
+      "bearbeiten": {
+        "title": "Messgerät bearbeiten",
+        "description": "Wähle das Messgerät, das du ändern willst.",
         "data": {
           "welches": "Messgerät"
         }
       },
-      "ort": {
-        "title": "Kartenpunkt des Messgeräts",
-        "description": "Breite und Länge in Grad, zum Beispiel 48,1 und 9,8. Beides leer lassen, um keinen eigenen Punkt zu senden. Der Punkt wird vor dem Senden auf rund 10 km gerundet und hat Vorrang vor dem Zuhause-Standort.",
+      "aendern": {
+        "title": "Messgerät bearbeiten",
+        "description": "Hier wählst du ein anderes Messgerät oder andere Sensoren, änderst den Namen oder setzt den Kartenpunkt. Der Stationsschlüssel bleibt, die Station auf myWerkzeug.de behält ihre Messwerte.",
         "data": {
+          "geraet": "Messgerät",
+          "frequenz": "Netzfrequenz melden",
+          "spannung": "Spannung melden",
+          "name": "Name der Station (optional)",
           "breite": "Breitengrad für die Karte (optional)",
           "laenge": "Längengrad für die Karte (optional)"
         },
         "data_description": {
+          "geraet": "Gezeigt werden Geräte mit Frequenz- oder Spannungssensor, etwa eine Shelly-Messsteckdose. Leer lassen, um die Sensoren selbst auszuwählen.",
+          "frequenz": "Die Frequenz ist im ganzen Verbundnetz gleich und wird mit Freiburg verglichen.",
+          "spannung": "Die Spannung ist ein örtlicher Wert an deiner Steckdose.",
+          "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename.",
           "breite": "Eigener Punkt dieser Station auf der Karte, zum Beispiel 48,1. Wird vor dem Senden auf rund 10 km gerundet. Leer lassen: kein eigener Punkt.",
           "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad."
         }
