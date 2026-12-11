@@ -1,0 +1,151 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Device for the measurement network",
+        "description": "**Device {nummer} of at most {max}.** Report grid frequency and voltage of your smart plug to the [community measurement network]({messnetz}).\n\n1. Create a free account and station: [Meine Messstationen]({stationen})\n2. Paste the key here and choose the device\n\nGuide: [myWerkzeug.de/netz/mitmachen]({mitmachen})",
+        "data": {
+          "schluessel": "Station key from myWerkzeug.de",
+          "geraet": "Measuring device",
+          "frequenz": "Report grid frequency",
+          "spannung": "Report voltage",
+          "name": "Station name (optional)"
+        },
+        "data_description": {
+          "schluessel": "Starts with mw_. You get it under “Meine Messstationen” on myWerkzeug.de, one key per device.",
+          "geraet": "Devices with a frequency or voltage sensor are shown, e.g. a Shelly smart plug. Leave empty to pick sensors yourself.",
+          "frequenz": "Frequency is the same across the grid and is compared with Freiburg.",
+          "spannung": "Voltage is a local value at your socket.",
+          "name": "How the station appears in Home Assistant. Defaults to the device name."
+        }
+      },
+      "zuordnen": {
+        "title": "Assign sensors",
+        "description": "Please choose the sensors to report for “{name}” (for several phases usually L1).",
+        "data": {
+          "frequenz_sensor": "Grid frequency sensor",
+          "spannung_sensor": "Voltage sensor",
+          "name": "Station name"
+        }
+      },
+      "weiter": {
+        "title": "Device saved",
+        "description": "{anzahl} of at most {max} devices set up.",
+        "menu_options": {
+          "user": "Add another device",
+          "fertig": "Done"
+        }
+      }
+    },
+    "error": {
+      "schluessel_format": "The key does not have the expected format (mw_ followed by 40 characters 0–9, a–f).",
+      "schluessel_doppelt": "This key is already used by another device. Each device needs its own station.",
+      "schluessel_falsch": "myWerkzeug.de does not know this key. You can create a new one under “Meine Messstationen”.",
+      "station_pausiert": "This station is paused. You can resume it under “Meine Messstationen”.",
+      "keine_verbindung": "myWerkzeug.de cannot be reached. Please check the connection and try again.",
+      "server": "The receiver on myWerkzeug.de reported an error. Please try again later.",
+      "nichts_gewaehlt": "Please choose at least frequency or voltage.",
+      "keine_frequenz": "This device has no frequency sensor.",
+      "keine_spannung": "This device has no voltage sensor."
+    },
+    "abort": {
+      "single_instance_allowed": "Already set up. Add more devices under “Configure”."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "myWerkzeug Mitmach-Messnetz",
+        "description": "{anzahl} of at most {max} devices. Your stations on the map: [Messnetz]({messnetz}) · [Meine Messstationen]({stationen})",
+        "menu_options": {
+          "takt": "Change send interval",
+          "hinzufuegen": "Add device",
+          "entfernen": "Remove device"
+        }
+      },
+      "takt": {
+        "title": "Send interval",
+        "data": {
+          "takt": "Send every … seconds"
+        },
+        "data_description": {
+          "takt": "10 seconds is enough."
+        }
+      },
+      "hinzufuegen": {
+        "title": "Device for the measurement network",
+        "description": "**Device {nummer} of at most {max}.** Report grid frequency and voltage of your smart plug to the [community measurement network]({messnetz}).\n\n1. Create a free account and station: [Meine Messstationen]({stationen})\n2. Paste the key here and choose the device\n\nGuide: [myWerkzeug.de/netz/mitmachen]({mitmachen})",
+        "data": {
+          "schluessel": "Station key from myWerkzeug.de",
+          "geraet": "Measuring device",
+          "frequenz": "Report grid frequency",
+          "spannung": "Report voltage",
+          "name": "Station name (optional)"
+        },
+        "data_description": {
+          "schluessel": "Starts with mw_. You get it under “Meine Messstationen” on myWerkzeug.de, one key per device.",
+          "geraet": "Devices with a frequency or voltage sensor are shown, e.g. a Shelly smart plug. Leave empty to pick sensors yourself.",
+          "frequenz": "Frequency is the same across the grid and is compared with Freiburg.",
+          "spannung": "Voltage is a local value at your socket.",
+          "name": "How the station appears in Home Assistant. Defaults to the device name."
+        }
+      },
+      "zuordnen": {
+        "title": "Assign sensors",
+        "description": "Please choose the sensors to report for “{name}” (for several phases usually L1).",
+        "data": {
+          "frequenz_sensor": "Grid frequency sensor",
+          "spannung_sensor": "Voltage sensor",
+          "name": "Station name"
+        }
+      },
+      "entfernen": {
+        "title": "Remove device",
+        "description": "The station on myWerkzeug.de remains; pause or delete it there.",
+        "data": {
+          "welches": "Device"
+        }
+      }
+    },
+    "error": {
+      "schluessel_format": "The key does not have the expected format (mw_ followed by 40 characters 0–9, a–f).",
+      "schluessel_doppelt": "This key is already used by another device. Each device needs its own station.",
+      "schluessel_falsch": "myWerkzeug.de does not know this key. You can create a new one under “Meine Messstationen”.",
+      "station_pausiert": "This station is paused. You can resume it under “Meine Messstationen”.",
+      "keine_verbindung": "myWerkzeug.de cannot be reached. Please check the connection and try again.",
+      "server": "The receiver on myWerkzeug.de reported an error. Please try again later.",
+      "nichts_gewaehlt": "Please choose at least frequency or voltage.",
+      "keine_frequenz": "This device has no frequency sensor.",
+      "keine_spannung": "This device has no voltage sensor."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "bereit": "Ready",
+          "gesendet": "Sent",
+          "kein_wert": "No valid reading",
+          "schluessel_falsch": "Invalid key",
+          "pausiert": "Station paused",
+          "abgelehnt": "Value rejected",
+          "zu_schnell": "Too fast",
+          "server": "Server error",
+          "keine_verbindung": "No connection"
+        },
+        "state_attributes": {
+          "letzte_meldung": {
+            "name": "Last report"
+          },
+          "gesendet_seit_start": {
+            "name": "Sent since start"
+          },
+          "fehler": {
+            "name": "Error"
+          }
+        }
+      }
+    }
+  }
+}

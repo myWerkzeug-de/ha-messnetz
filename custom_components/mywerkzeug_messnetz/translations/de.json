@@ -1,0 +1,151 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Messgerät für das Mitmach-Messnetz",
+        "description": "**Gerät {nummer} von höchstens {max}.** Melden Sie Netzfrequenz und Spannung Ihrer Messsteckdose an das [Mitmach-Messnetz]({messnetz}).\n\n1. Kostenloses Konto und Station anlegen: [Meine Messstationen]({stationen})\n2. Schlüssel hier einfügen und das Messgerät wählen\n\nAnleitung: [myWerkzeug.de/netz/mitmachen]({mitmachen})",
+        "data": {
+          "schluessel": "Stationsschlüssel von myWerkzeug.de",
+          "geraet": "Messgerät",
+          "frequenz": "Netzfrequenz melden",
+          "spannung": "Spannung melden",
+          "name": "Name der Station (optional)"
+        },
+        "data_description": {
+          "schluessel": "Beginnt mit mw_. Sie erhalten ihn unter „Meine Messstationen“ auf myWerkzeug.de, je Messgerät ein eigener Schlüssel.",
+          "geraet": "Gezeigt werden Geräte mit Frequenz- oder Spannungssensor, etwa eine Shelly-Messsteckdose. Leer lassen, um die Sensoren selbst auszuwählen.",
+          "frequenz": "Die Frequenz ist im ganzen Verbundnetz gleich und wird mit Freiburg verglichen.",
+          "spannung": "Die Spannung ist ein örtlicher Wert an Ihrer Steckdose.",
+          "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename."
+        }
+      },
+      "zuordnen": {
+        "title": "Sensoren zuordnen",
+        "description": "Für „{name}“ bitte die Sensoren wählen, die gemeldet werden sollen (bei mehreren Phasen meist L1).",
+        "data": {
+          "frequenz_sensor": "Sensor Netzfrequenz",
+          "spannung_sensor": "Sensor Spannung",
+          "name": "Name der Station"
+        }
+      },
+      "weiter": {
+        "title": "Messgerät gespeichert",
+        "description": "{anzahl} von höchstens {max} Messgeräten eingerichtet.",
+        "menu_options": {
+          "user": "Weiteres Messgerät hinzufügen",
+          "fertig": "Fertig"
+        }
+      }
+    },
+    "error": {
+      "schluessel_format": "Der Schlüssel hat nicht das erwartete Format (mw_ und 40 Zeichen 0–9, a–f). Bitte vollständig kopieren.",
+      "schluessel_doppelt": "Dieser Schlüssel ist schon einem anderen Messgerät zugeordnet. Jedes Messgerät braucht eine eigene Station.",
+      "schluessel_falsch": "myWerkzeug.de kennt diesen Schlüssel nicht. Unter „Meine Messstationen“ können Sie einen neuen erzeugen.",
+      "station_pausiert": "Diese Station ist pausiert. Unter „Meine Messstationen“ können Sie sie fortsetzen.",
+      "keine_verbindung": "myWerkzeug.de ist gerade nicht erreichbar. Bitte Internetverbindung prüfen und erneut versuchen.",
+      "server": "Der Empfang auf myWerkzeug.de hat einen Fehler gemeldet. Bitte später erneut versuchen.",
+      "nichts_gewaehlt": "Bitte mindestens Frequenz oder Spannung zum Melden auswählen.",
+      "keine_frequenz": "Dieses Gerät hat keinen Frequenzsensor. Häkchen entfernen oder Gerät leer lassen und den Sensor selbst wählen.",
+      "keine_spannung": "Dieses Gerät hat keinen Spannungssensor. Häkchen entfernen oder anderes Gerät wählen."
+    },
+    "abort": {
+      "single_instance_allowed": "Die Integration ist schon eingerichtet. Weitere Messgeräte fügen Sie unter „Konfigurieren“ hinzu."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "myWerkzeug Mitmach-Messnetz",
+        "description": "{anzahl} von höchstens {max} Messgeräten eingerichtet. Ihre Stationen auf der Karte: [Mitmach-Messnetz]({messnetz}) · [Meine Messstationen]({stationen})",
+        "menu_options": {
+          "takt": "Sendetakt ändern",
+          "hinzufuegen": "Messgerät hinzufügen",
+          "entfernen": "Messgerät entfernen"
+        }
+      },
+      "takt": {
+        "title": "Sendetakt",
+        "data": {
+          "takt": "Alle … Sekunden senden"
+        },
+        "data_description": {
+          "takt": "10 Sekunden reichen. Schneller als einmal je Sekunde lehnt der Empfang ab."
+        }
+      },
+      "hinzufuegen": {
+        "title": "Messgerät für das Mitmach-Messnetz",
+        "description": "**Gerät {nummer} von höchstens {max}.** Melden Sie Netzfrequenz und Spannung Ihrer Messsteckdose an das [Mitmach-Messnetz]({messnetz}).\n\n1. Kostenloses Konto und Station anlegen: [Meine Messstationen]({stationen})\n2. Schlüssel hier einfügen und das Messgerät wählen\n\nAnleitung: [myWerkzeug.de/netz/mitmachen]({mitmachen})",
+        "data": {
+          "schluessel": "Stationsschlüssel von myWerkzeug.de",
+          "geraet": "Messgerät",
+          "frequenz": "Netzfrequenz melden",
+          "spannung": "Spannung melden",
+          "name": "Name der Station (optional)"
+        },
+        "data_description": {
+          "schluessel": "Beginnt mit mw_. Sie erhalten ihn unter „Meine Messstationen“ auf myWerkzeug.de, je Messgerät ein eigener Schlüssel.",
+          "geraet": "Gezeigt werden Geräte mit Frequenz- oder Spannungssensor, etwa eine Shelly-Messsteckdose. Leer lassen, um die Sensoren selbst auszuwählen.",
+          "frequenz": "Die Frequenz ist im ganzen Verbundnetz gleich und wird mit Freiburg verglichen.",
+          "spannung": "Die Spannung ist ein örtlicher Wert an Ihrer Steckdose.",
+          "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename."
+        }
+      },
+      "zuordnen": {
+        "title": "Sensoren zuordnen",
+        "description": "Für „{name}“ bitte die Sensoren wählen, die gemeldet werden sollen (bei mehreren Phasen meist L1).",
+        "data": {
+          "frequenz_sensor": "Sensor Netzfrequenz",
+          "spannung_sensor": "Sensor Spannung",
+          "name": "Name der Station"
+        }
+      },
+      "entfernen": {
+        "title": "Messgerät entfernen",
+        "description": "Die Station auf myWerkzeug.de bleibt bestehen; dort können Sie sie pausieren oder löschen.",
+        "data": {
+          "welches": "Messgerät"
+        }
+      }
+    },
+    "error": {
+      "schluessel_format": "Der Schlüssel hat nicht das erwartete Format (mw_ und 40 Zeichen 0–9, a–f). Bitte vollständig kopieren.",
+      "schluessel_doppelt": "Dieser Schlüssel ist schon einem anderen Messgerät zugeordnet. Jedes Messgerät braucht eine eigene Station.",
+      "schluessel_falsch": "myWerkzeug.de kennt diesen Schlüssel nicht. Unter „Meine Messstationen“ können Sie einen neuen erzeugen.",
+      "station_pausiert": "Diese Station ist pausiert. Unter „Meine Messstationen“ können Sie sie fortsetzen.",
+      "keine_verbindung": "myWerkzeug.de ist gerade nicht erreichbar. Bitte Internetverbindung prüfen und erneut versuchen.",
+      "server": "Der Empfang auf myWerkzeug.de hat einen Fehler gemeldet. Bitte später erneut versuchen.",
+      "nichts_gewaehlt": "Bitte mindestens Frequenz oder Spannung zum Melden auswählen.",
+      "keine_frequenz": "Dieses Gerät hat keinen Frequenzsensor. Häkchen entfernen oder Gerät leer lassen und den Sensor selbst wählen.",
+      "keine_spannung": "Dieses Gerät hat keinen Spannungssensor. Häkchen entfernen oder anderes Gerät wählen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "bereit": "Bereit",
+          "gesendet": "Gesendet",
+          "kein_wert": "Kein gültiger Messwert",
+          "schluessel_falsch": "Schlüssel ungültig",
+          "pausiert": "Station pausiert",
+          "abgelehnt": "Wert abgelehnt",
+          "zu_schnell": "Zu schnell",
+          "server": "Serverfehler",
+          "keine_verbindung": "Keine Verbindung"
+        },
+        "state_attributes": {
+          "letzte_meldung": {
+            "name": "Letzte Meldung"
+          },
+          "gesendet_seit_start": {
+            "name": "Gesendet seit Start"
+          },
+          "fehler": {
+            "name": "Fehler"
+          }
+        }
+      }
+    }
+  }
+}

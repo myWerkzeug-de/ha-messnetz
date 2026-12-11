@@ -1,0 +1,15 @@
+{
+  "domain": "mywerkzeug_messnetz",
+  "name": "myWerkzeug Mitmach-Messnetz",
+  "codeowners": [
+    "@myWerkzeug-de"
+  ],
+  "config_flow": true,
+  "documentation": "https://www.mywerkzeug.de/netz/mitmachen/",
+  "integration_type": "service",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/myWerkzeug-de/ha-messnetz/issues",
+  "requirements": [],
+  "version": "2.0.0",
+  "single_config_entry": true
+}
