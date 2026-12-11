@@ -20,12 +20,12 @@ installieren → Home Assistant neu starten.
 3. Schlüssel einfügen, Messgerät wählen, ankreuzen, ob Frequenz und/oder Spannung gemeldet wird. Die Sensoren werden selbst gefunden;
    bei mehreren Phasen fragt die Einrichtung nach. Danach „Weiteres Messgerät hinzufügen“ (bis zehn) oder „Fertig“.
 
-Jede Station erscheint als eigenes Gerät mit einem Status-Sensor. Unter „Konfigurieren“: Sendetakt (Standard 10 s), Messgerät
+Jede Station erscheint als eigenes Gerät mit einem Status-Sensor. Unter „Konfigurieren“: Sendetakt (Standard 10 s), grober Standort (freiwillig), Messgerät
 hinzufügen oder entfernen.
 
 ## Was gesendet wird
 
-Nur `{"hz": …, "v": …}` mit dem Stationsschlüssel an `https://www.mywerkzeug.de/api/netz_messung.php`. Werte, die älter als 5 Minuten
+Nur `{"hz": …, "v": …}` mit dem Stationsschlüssel, auf Wunsch höchstens einmal pro Stunde dazu `breite`/`laenge` des Zuhause-Standorts, vorher auf 0,1° (rund 10 km) gerundet, an `https://www.mywerkzeug.de/api/netz_messung.php`. Werte, die älter als 5 Minuten
 oder unplausibel sind (Frequenz außerhalb 47–53 Hz, Spannung außerhalb 180–270 V), werden nicht gesendet. Nach abgelehntem Schlüssel
 oder pausierter Station wartet die Integration 5 Minuten bis zum nächsten Versuch.
 
