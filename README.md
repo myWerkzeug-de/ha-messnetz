@@ -3,7 +3,6 @@
 # myWerkzeug Mitmach-Messnetz für Home Assistant
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
-[![Version](https://img.shields.io/github/v/release/myWerkzeug-de/ha-messnetz)](https://github.com/myWerkzeug-de/ha-messnetz/releases)
 
 Melden Sie die **Netzfrequenz** und die **Spannung** Ihrer Messsteckdose oder Ihres Energiezählers aus Home Assistant an das
 [Mitmach-Messnetz](https://www.mywerkzeug.de/netz/messnetz/) von [myWerkzeug.de](https://www.mywerkzeug.de/). Haushalte in ganz
