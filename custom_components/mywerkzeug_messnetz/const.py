@@ -20,6 +20,11 @@ CONF_TAKT = "takt"
 MAX_GERAETE = 10
 # Standort von Home Assistant mitsenden (Optionen, Standard aus); auf 0,1° gerundet (rund 10 km), höchstens einmal je Stunde
 CONF_STANDORT = "standort"
+# Eigener Kartenpunkt je Messgerät (Version 2.3): hat Vorrang vor dem Zuhause-Standort, ebenfalls auf 0,1° gerundet gesendet
+CONF_BREITE = "breite"
+CONF_LAENGE = "laenge"
+ORT_BREITE = (34.0, 72.0)
+ORT_LAENGE = (-25.0, 45.0)
 STANDORT_ALLE_S = 3600
 TAKT_STANDARD = 10
 TAKT_MIN = 5

@@ -2,7 +2,7 @@
 
 Je Messgerät: Stationsschlüssel von myWerkzeug.de, Messgerät aus Home Assistant und Häkchen, ob Frequenz und/oder Spannung gemeldet
 werden. Die passenden Sensoren des Geräts werden selbst gefunden; nur wenn es mehrere gibt (z. B. drei Phasen), wird nachgefragt.
-Bis zu zehn Messgeräte in einer Integration. Der Schlüssel wird beim Empfang geprüft, bevor etwas gespeichert wird.
+Bis zu zehn Messgeräte in einer Integration, je Messgerät auf Wunsch ein eigener Kartenpunkt (Breite, Länge). Der Schlüssel wird beim Empfang geprüft, bevor etwas gespeichert wird.
 """
 
 from __future__ import annotations
@@ -19,6 +19,10 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er, 
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
+    CONF_BREITE,
+    CONF_LAENGE,
+    ORT_BREITE,
+    ORT_LAENGE,
     CONF_FREQUENZ,
     CONF_GERAET,
     CONF_GERAETE,
@@ -63,6 +67,29 @@ def _name(hass: HomeAssistant, entity_id: str) -> str:
     return f"{s.name if s else entity_id} ({s.state} {s.attributes.get('unit_of_measurement', '')})".strip() if s else entity_id
 
 
+def _ort_felder(vorgabe: dict[str, Any]) -> dict[Any, Any]:
+    """Freiwillige Felder Breite und Länge (nur Europa, wie beim Empfang)."""
+    felder: dict[Any, Any] = {}
+    for feld, (lo, hi) in ((CONF_BREITE, ORT_BREITE), (CONF_LAENGE, ORT_LAENGE)):
+        felder[vol.Optional(feld, description={"suggested_value": vorgabe.get(feld)})] = selector.NumberSelector(
+            selector.NumberSelectorConfig(min=lo, max=hi, step="any", unit_of_measurement="°", mode=selector.NumberSelectorMode.BOX)
+        )
+    return felder
+
+
+def ort_pruefen(eingabe: dict[str, Any]) -> tuple[float | None, float | None, str | None]:
+    """Breite und Länge nur zusammen; beide leer heißt: kein eigener Punkt."""
+    b, l = eingabe.get(CONF_BREITE), eingabe.get(CONF_LAENGE)
+    if b in (None, "") and l in (None, ""):
+        return None, None, None
+    if b in (None, "") or l in (None, ""):
+        return None, None, "ort_unvollstaendig"
+    b, l = float(b), float(l)
+    if not (ORT_BREITE[0] <= b <= ORT_BREITE[1] and ORT_LAENGE[0] <= l <= ORT_LAENGE[1]):
+        return None, None, "ort_ausserhalb"
+    return b, l, None
+
+
 class _GeraetSchritte:
     """Gemeinsame Schritte für Einrichtung und Optionen: Messgerät wählen, Sensoren zuordnen."""
 
@@ -88,6 +115,7 @@ class _GeraetSchritte:
                 vol.Required(CONF_MELDE_FREQUENZ, default=vorgabe.get(CONF_MELDE_FREQUENZ, True)): selector.BooleanSelector(),
                 vol.Required(CONF_MELDE_SPANNUNG, default=vorgabe.get(CONF_MELDE_SPANNUNG, True)): selector.BooleanSelector(),
                 vol.Optional(CONF_NAME, description={"suggested_value": vorgabe.get(CONF_NAME)}): selector.TextSelector(),
+                **_ort_felder(vorgabe),
             }
         )
 
@@ -101,6 +129,10 @@ class _GeraetSchritte:
             return {CONF_SCHLUESSEL: "schluessel_doppelt"}
         if not eingabe.get(CONF_MELDE_FREQUENZ) and not eingabe.get(CONF_MELDE_SPANNUNG):
             return {"base": "nichts_gewaehlt"}
+        b, l, f_ort = ort_pruefen(eingabe)
+        if f_ort:
+            return {CONF_BREITE: f_ort}
+        self._neu[CONF_BREITE], self._neu[CONF_LAENGE] = b, l
         self._kandidaten = {}
         if geraet := eingabe.get(CONF_GERAET):
             if eingabe.get(CONF_MELDE_FREQUENZ):
@@ -156,6 +188,8 @@ class _GeraetSchritte:
                 CONF_MELDE_SPANNUNG: bool(g.get(CONF_MELDE_SPANNUNG)),
                 CONF_FREQUENZ: g.get(CONF_FREQUENZ) if g.get(CONF_MELDE_FREQUENZ) else None,
                 CONF_SPANNUNG: g.get(CONF_SPANNUNG) if g.get(CONF_MELDE_SPANNUNG) else None,
+                CONF_BREITE: self._neu.get(CONF_BREITE),
+                CONF_LAENGE: self._neu.get(CONF_LAENGE),
             }
         )
 
@@ -215,16 +249,17 @@ class MessnetzConfigFlow(_GeraetSchritte, ConfigFlow, domain=DOMAIN):
 
 
 class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
-    """Optionen: Sendetakt, Messgerät hinzufügen (bis zehn) oder entfernen."""
+    """Optionen: Sendetakt, Kartenpunkt je Messgerät, Messgerät hinzufügen (bis zehn) oder entfernen."""
 
     def __init__(self) -> None:
+        self._wahl = 0
         self._neu = {}
         self._kandidaten = {}
         self._liste = []
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         self._liste = [dict(g) for g in self.config_entry.data.get(CONF_GERAETE, [])]
-        menue = ["takt"] + (["hinzufuegen"] if len(self._liste) < MAX_GERAETE else []) + (["entfernen"] if len(self._liste) > 1 else [])
+        menue = ["takt", "standort"] + (["hinzufuegen"] if len(self._liste) < MAX_GERAETE else []) + (["entfernen"] if len(self._liste) > 1 else [])
         return self.async_show_menu(step_id="init", menu_options=menue, description_placeholders={"anzahl": str(len(self._liste)), "max": str(MAX_GERAETE), **LINKS})
 
     async def async_step_takt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -239,6 +274,35 @@ class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
             }
         )
         return self.async_show_form(step_id="takt", data_schema=schema, description_placeholders=LINKS)
+
+    async def async_step_standort(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Kartenpunkt je Messgerät: erst das Messgerät wählen (bei nur einem direkt weiter), dann Breite und Länge."""
+        if len(self._liste) == 1:
+            self._wahl = 0
+            return await self.async_step_ort()
+        if user_input is not None:
+            self._wahl = int(user_input["welches"])
+            return await self.async_step_ort()
+        optionen = [
+            selector.SelectOptionDict(
+                value=str(i),
+                label=(g.get(CONF_NAME) or f"Messgerät {i + 1}") + (f" ({g[CONF_BREITE]:.1f} / {g[CONF_LAENGE]:.1f})" if g.get(CONF_BREITE) is not None and g.get(CONF_LAENGE) is not None else ""),
+            )
+            for i, g in enumerate(self._liste)
+        ]
+        return self.async_show_form(step_id="standort", data_schema=vol.Schema({vol.Required("welches"): selector.SelectSelector(selector.SelectSelectorConfig(options=optionen))}))
+
+    async def async_step_ort(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        g = self._liste[self._wahl]
+        fehler: dict[str, str] = {}
+        if user_input is not None:
+            b, l, f_ort = ort_pruefen(user_input)
+            if f_ort:
+                fehler[CONF_BREITE] = f_ort
+            else:
+                g[CONF_BREITE], g[CONF_LAENGE] = b, l
+                return self._speichern()
+        return self.async_show_form(step_id="ort", data_schema=vol.Schema(_ort_felder(user_input or g)), errors=fehler)
 
     async def async_step_hinzufuegen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         fehler: dict[str, str] = {}

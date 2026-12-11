@@ -9,14 +9,18 @@
           "geraet": "Measuring device",
           "frequenz": "Report grid frequency",
           "spannung": "Report voltage",
-          "name": "Station name (optional)"
+          "name": "Station name (optional)",
+          "breite": "Latitude for the map (optional)",
+          "laenge": "Longitude for the map (optional)"
         },
         "data_description": {
           "schluessel": "Starts with mw_. You get it under “Meine Messstationen” on myWerkzeug.de, one key per device.",
           "geraet": "Devices with a frequency or voltage sensor are shown, e.g. a Shelly smart plug. Leave empty to pick sensors yourself.",
           "frequenz": "Frequency is the same across the grid and is compared with Freiburg.",
           "spannung": "Voltage is a local value at your socket.",
-          "name": "How the station appears in Home Assistant. Defaults to the device name."
+          "name": "How the station appears in Home Assistant. Defaults to the device name.",
+          "breite": "Own map point for this station, e.g. 48.1. Rounded to about 10 km before sending. Leave empty for no own point.",
+          "laenge": "E.g. 9.8. Only together with the latitude."
         }
       },
       "zuordnen": {
@@ -46,7 +50,9 @@
       "server": "The receiver on myWerkzeug.de reported an error. Please try again later.",
       "nichts_gewaehlt": "Please choose at least frequency or voltage.",
       "keine_frequenz": "This device has no frequency sensor.",
-      "keine_spannung": "This device has no voltage sensor."
+      "keine_spannung": "This device has no voltage sensor.",
+      "ort_unvollstaendig": "Please enter latitude and longitude together or leave both empty.",
+      "ort_ausserhalb": "This point is outside Europe. Latitude 34 to 72, longitude −25 to 45."
     },
     "abort": {
       "single_instance_allowed": "Already set up. Add more devices under “Configure”."
@@ -59,6 +65,7 @@
         "description": "{anzahl} of at most {max} devices. Your stations on the map: [Messnetz]({messnetz}) · [Meine Messstationen]({stationen})",
         "menu_options": {
           "takt": "Send interval and location",
+          "standort": "Map point per device",
           "hinzufuegen": "Add device",
           "entfernen": "Remove device"
         }
@@ -72,7 +79,7 @@
         },
         "data_description": {
           "takt": "10 seconds is enough.",
-          "standort": "Rounded to about 10 km, sent at most once per hour, sets the point of your stations on the map. Turning it off does not remove the stored point; you can clear it under “Meine Messstationen”."
+          "standort": "Rounded to about 10 km, sent at most once per hour, sets the point of your stations on the map. Turning it off does not remove the stored point; you can clear it under “Meine Messstationen”. Devices with their own map point send that point instead."
         }
       },
       "hinzufuegen": {
@@ -83,14 +90,18 @@
           "geraet": "Measuring device",
           "frequenz": "Report grid frequency",
           "spannung": "Report voltage",
-          "name": "Station name (optional)"
+          "name": "Station name (optional)",
+          "breite": "Latitude for the map (optional)",
+          "laenge": "Longitude for the map (optional)"
         },
         "data_description": {
           "schluessel": "Starts with mw_. You get it under “Meine Messstationen” on myWerkzeug.de, one key per device.",
           "geraet": "Devices with a frequency or voltage sensor are shown, e.g. a Shelly smart plug. Leave empty to pick sensors yourself.",
           "frequenz": "Frequency is the same across the grid and is compared with Freiburg.",
           "spannung": "Voltage is a local value at your socket.",
-          "name": "How the station appears in Home Assistant. Defaults to the device name."
+          "name": "How the station appears in Home Assistant. Defaults to the device name.",
+          "breite": "Own map point for this station, e.g. 48.1. Rounded to about 10 km before sending. Leave empty for no own point.",
+          "laenge": "E.g. 9.8. Only together with the latitude."
         }
       },
       "zuordnen": {
@@ -108,6 +119,25 @@
         "data": {
           "welches": "Device"
         }
+      },
+      "standort": {
+        "title": "Map point per device",
+        "description": "Choose the device whose map point you want to set or change.",
+        "data": {
+          "welches": "Device"
+        }
+      },
+      "ort": {
+        "title": "Map point of the device",
+        "description": "Latitude and longitude in degrees, e.g. 48.1 and 9.8. Leave both empty to send no own point. The point is rounded to about 10 km before sending and takes precedence over the home location.",
+        "data": {
+          "breite": "Latitude for the map (optional)",
+          "laenge": "Longitude for the map (optional)"
+        },
+        "data_description": {
+          "breite": "Own map point for this station, e.g. 48.1. Rounded to about 10 km before sending. Leave empty for no own point.",
+          "laenge": "E.g. 9.8. Only together with the latitude."
+        }
       }
     },
     "error": {
@@ -119,7 +149,9 @@
       "server": "The receiver on myWerkzeug.de reported an error. Please try again later.",
       "nichts_gewaehlt": "Please choose at least frequency or voltage.",
       "keine_frequenz": "This device has no frequency sensor.",
-      "keine_spannung": "This device has no voltage sensor."
+      "keine_spannung": "This device has no voltage sensor.",
+      "ort_unvollstaendig": "Please enter latitude and longitude together or leave both empty.",
+      "ort_ausserhalb": "This point is outside Europe. Latitude 34 to 72, longitude −25 to 45."
     }
   },
   "entity": {

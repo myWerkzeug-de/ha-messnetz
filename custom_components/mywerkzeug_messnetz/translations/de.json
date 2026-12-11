@@ -9,14 +9,18 @@
           "geraet": "Messgerät",
           "frequenz": "Netzfrequenz melden",
           "spannung": "Spannung melden",
-          "name": "Name der Station (optional)"
+          "name": "Name der Station (optional)",
+          "breite": "Breitengrad für die Karte (optional)",
+          "laenge": "Längengrad für die Karte (optional)"
         },
         "data_description": {
           "schluessel": "Beginnt mit mw_. Du erhältst ihn unter „Meine Messstationen“ auf myWerkzeug.de, je Messgerät ein eigener Schlüssel.",
           "geraet": "Gezeigt werden Geräte mit Frequenz- oder Spannungssensor, etwa eine Shelly-Messsteckdose. Leer lassen, um die Sensoren selbst auszuwählen.",
           "frequenz": "Die Frequenz ist im ganzen Verbundnetz gleich und wird mit Freiburg verglichen.",
           "spannung": "Die Spannung ist ein örtlicher Wert an deiner Steckdose.",
-          "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename."
+          "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename.",
+          "breite": "Eigener Punkt dieser Station auf der Karte, zum Beispiel 48,1. Wird vor dem Senden auf rund 10 km gerundet. Leer lassen: kein eigener Punkt.",
+          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad."
         }
       },
       "zuordnen": {
@@ -46,7 +50,9 @@
       "server": "Der Empfang auf myWerkzeug.de hat einen Fehler gemeldet. Bitte später erneut versuchen.",
       "nichts_gewaehlt": "Bitte mindestens Frequenz oder Spannung zum Melden auswählen.",
       "keine_frequenz": "Dieses Gerät hat keinen Frequenzsensor. Häkchen entfernen oder Gerät leer lassen und den Sensor selbst wählen.",
-      "keine_spannung": "Dieses Gerät hat keinen Spannungssensor. Häkchen entfernen oder anderes Gerät wählen."
+      "keine_spannung": "Dieses Gerät hat keinen Spannungssensor. Häkchen entfernen oder anderes Gerät wählen.",
+      "ort_unvollstaendig": "Bitte Breiten- und Längengrad zusammen eintragen oder beide leer lassen.",
+      "ort_ausserhalb": "Dieser Punkt liegt außerhalb Europas. Breite 34 bis 72, Länge −25 bis 45."
     },
     "abort": {
       "single_instance_allowed": "Die Integration ist schon eingerichtet. Weitere Messgeräte fügst du unter „Konfigurieren“ hinzu."
@@ -59,6 +65,7 @@
         "description": "{anzahl} von höchstens {max} Messgeräten eingerichtet. Deine Stationen auf der Karte: [Mitmach-Messnetz]({messnetz}) · [Meine Messstationen]({stationen})",
         "menu_options": {
           "takt": "Sendetakt und Standort",
+          "standort": "Kartenpunkt je Messgerät",
           "hinzufuegen": "Messgerät hinzufügen",
           "entfernen": "Messgerät entfernen"
         }
@@ -72,7 +79,7 @@
         },
         "data_description": {
           "takt": "10 Sekunden reichen. Schneller als einmal je Sekunde lehnt der Empfang ab.",
-          "standort": "Wird auf etwa 10 km gerundet, höchstens einmal pro Stunde gesendet und setzt den Punkt deiner Stationen auf der Karte. Ausschalten ändert den gespeicherten Punkt nicht; den kannst du unter „Meine Messstationen“ löschen."
+          "standort": "Wird auf etwa 10 km gerundet, höchstens einmal pro Stunde gesendet und setzt den Punkt deiner Stationen auf der Karte. Messgeräte mit eigenem Kartenpunkt senden stattdessen diesen. Ausschalten ändert den gespeicherten Punkt nicht; den kannst du unter „Meine Messstationen“ löschen."
         }
       },
       "hinzufuegen": {
@@ -83,14 +90,18 @@
           "geraet": "Messgerät",
           "frequenz": "Netzfrequenz melden",
           "spannung": "Spannung melden",
-          "name": "Name der Station (optional)"
+          "name": "Name der Station (optional)",
+          "breite": "Breitengrad für die Karte (optional)",
+          "laenge": "Längengrad für die Karte (optional)"
         },
         "data_description": {
           "schluessel": "Beginnt mit mw_. Du erhältst ihn unter „Meine Messstationen“ auf myWerkzeug.de, je Messgerät ein eigener Schlüssel.",
           "geraet": "Gezeigt werden Geräte mit Frequenz- oder Spannungssensor, etwa eine Shelly-Messsteckdose. Leer lassen, um die Sensoren selbst auszuwählen.",
           "frequenz": "Die Frequenz ist im ganzen Verbundnetz gleich und wird mit Freiburg verglichen.",
           "spannung": "Die Spannung ist ein örtlicher Wert an deiner Steckdose.",
-          "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename."
+          "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename.",
+          "breite": "Eigener Punkt dieser Station auf der Karte, zum Beispiel 48,1. Wird vor dem Senden auf rund 10 km gerundet. Leer lassen: kein eigener Punkt.",
+          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad."
         }
       },
       "zuordnen": {
@@ -108,6 +119,25 @@
         "data": {
           "welches": "Messgerät"
         }
+      },
+      "standort": {
+        "title": "Kartenpunkt je Messgerät",
+        "description": "Wähle das Messgerät, dessen Punkt auf der Karte du setzen oder ändern willst.",
+        "data": {
+          "welches": "Messgerät"
+        }
+      },
+      "ort": {
+        "title": "Kartenpunkt des Messgeräts",
+        "description": "Breite und Länge in Grad, zum Beispiel 48,1 und 9,8. Beides leer lassen, um keinen eigenen Punkt zu senden. Der Punkt wird vor dem Senden auf rund 10 km gerundet und hat Vorrang vor dem Zuhause-Standort.",
+        "data": {
+          "breite": "Breitengrad für die Karte (optional)",
+          "laenge": "Längengrad für die Karte (optional)"
+        },
+        "data_description": {
+          "breite": "Eigener Punkt dieser Station auf der Karte, zum Beispiel 48,1. Wird vor dem Senden auf rund 10 km gerundet. Leer lassen: kein eigener Punkt.",
+          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad."
+        }
       }
     },
     "error": {
@@ -119,7 +149,9 @@
       "server": "Der Empfang auf myWerkzeug.de hat einen Fehler gemeldet. Bitte später erneut versuchen.",
       "nichts_gewaehlt": "Bitte mindestens Frequenz oder Spannung zum Melden auswählen.",
       "keine_frequenz": "Dieses Gerät hat keinen Frequenzsensor. Häkchen entfernen oder Gerät leer lassen und den Sensor selbst wählen.",
-      "keine_spannung": "Dieses Gerät hat keinen Spannungssensor. Häkchen entfernen oder anderes Gerät wählen."
+      "keine_spannung": "Dieses Gerät hat keinen Spannungssensor. Häkchen entfernen oder anderes Gerät wählen.",
+      "ort_unvollstaendig": "Bitte Breiten- und Längengrad zusammen eintragen oder beide leer lassen.",
+      "ort_ausserhalb": "Dieser Punkt liegt außerhalb Europas. Breite 34 bis 72, Länge −25 bis 45."
     }
   },
   "entity": {

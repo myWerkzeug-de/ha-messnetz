@@ -28,6 +28,8 @@ from .const import (
     HZ_MIN,
     PAUSE_NACH_ABLEHNUNG_S,
     STANDORT_ALLE_S,
+    CONF_BREITE,
+    CONF_LAENGE,
     V_MAX,
     V_MIN,
     WERT_HOECHSTALTER_S,
@@ -98,6 +100,8 @@ class Melder:
         self._spannung: str | None = (geraet.get(CONF_SPANNUNG) or None) if geraet.get(CONF_MELDE_SPANNUNG, True) else None
         self._takt = takt
         self._standort = standort
+        # Eigener Kartenpunkt des Messgeräts hat Vorrang vor dem Zuhause-Standort (Optionen → Standort je Messgerät)
+        self._eigener_ort = standort_grob(geraet.get(CONF_BREITE), geraet.get(CONF_LAENGE))
         self._standort_gesendet: datetime | None = None
         self._abmelden: Callable[[], None] | None = None
         self._laeuft = False
@@ -151,8 +155,8 @@ class Melder:
             self._melden("kein_wert")
             return
         mit_ort = False
-        if self._standort and (self._standort_gesendet is None or (jetzt - self._standort_gesendet).total_seconds() >= STANDORT_ALLE_S):
-            ort = standort_grob(self.hass.config.latitude, self.hass.config.longitude)
+        if (self._eigener_ort or self._standort) and (self._standort_gesendet is None or (jetzt - self._standort_gesendet).total_seconds() >= STANDORT_ALLE_S):
+            ort = self._eigener_ort or standort_grob(self.hass.config.latitude, self.hass.config.longitude)
             if ort is not None:
                 inhalt["breite"], inhalt["laenge"] = ort
                 mit_ort = True
