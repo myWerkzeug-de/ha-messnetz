@@ -17,6 +17,8 @@ Deutschland messen gemeinsam, wie stabil das Stromnetz gerade ist. Jede Station 
 - Schlüssel wird beim Einrichten direkt geprüft
 - Status-Sensor je Station zeigt, ob die Meldungen ankommen
 - Sendetakt einstellbar (Standard 10 Sekunden), Messgeräte später hinzufügen oder entfernen
+- Auf Wunsch groben Standort übermitteln (aus „Zuhause“, auf etwa 10 km vergröbert), damit die Station auf der Karte erscheint
+- Updates über HACS
 - Keine zusätzlichen Python-Pakete
 
 ## Installation
@@ -65,6 +67,8 @@ Versatz wird auf myWerkzeug.de herausgerechnet, bewertet wird die Streuung (Gena
 Nur Messwerte: `{"hz": 49.987, "v": 231.4}` mit dem Stationsschlüssel an `https://www.mywerkzeug.de/api/netz_messung.php`.
 Werte, die älter als 5 Minuten oder unplausibel sind (Frequenz außerhalb 47–53 Hz, Spannung außerhalb 180–270 V), werden nicht
 gesendet. Nach einem abgelehnten Schlüssel oder einer pausierten Station wartet die Integration 5 Minuten bis zum nächsten Versuch.
+Nur wenn du unter „Konfigurieren → Sendetakt und Standort“ den Standort einschaltest, kommen `breite` und `laenge` dazu:
+der Zuhause-Standort aus Home Assistant, **vor dem Senden auf 0,1° gerundet** (rund 10 km), höchstens einmal pro Stunde.
 Auf der Karte erscheinen nur der selbst gewählte Name, ein grober Ort (auf etwa 10 km gerundet) und die Messwerte.
 
 ## Voraussetzungen

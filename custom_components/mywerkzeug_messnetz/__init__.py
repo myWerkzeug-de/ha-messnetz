@@ -8,7 +8,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_FREQUENZ, CONF_GERAETE, CONF_MELDE_FREQUENZ, CONF_MELDE_SPANNUNG, CONF_NAME, CONF_SCHLUESSEL, CONF_SPANNUNG, CONF_TAKT, TAKT_STANDARD
+from .const import CONF_FREQUENZ, CONF_GERAETE, CONF_MELDE_FREQUENZ, CONF_MELDE_SPANNUNG, CONF_NAME, CONF_SCHLUESSEL, CONF_SPANNUNG, CONF_STANDORT, CONF_TAKT, TAKT_STANDARD
 from .melder import Melder
 
 PLATFORMS = [Platform.SENSOR]
@@ -18,7 +18,8 @@ type MessnetzEintrag = ConfigEntry[list[Melder]]
 
 async def async_setup_entry(hass: HomeAssistant, entry: MessnetzEintrag) -> bool:
     takt = int(entry.options.get(CONF_TAKT, TAKT_STANDARD))
-    entry.runtime_data = [Melder(hass, g, takt) for g in entry.data.get(CONF_GERAETE, [])]
+    standort = bool(entry.options.get(CONF_STANDORT, False))
+    entry.runtime_data = [Melder(hass, g, takt, standort) for g in entry.data.get(CONF_GERAETE, [])]
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     for melder in entry.runtime_data:
         melder.starten()

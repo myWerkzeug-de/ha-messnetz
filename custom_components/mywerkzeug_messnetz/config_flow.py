@@ -27,6 +27,7 @@ from .const import (
     CONF_NAME,
     CONF_SCHLUESSEL,
     CONF_SPANNUNG,
+    CONF_STANDORT,
     CONF_TAKT,
     DOMAIN,
     MAX_GERAETE,
@@ -228,15 +229,16 @@ class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
 
     async def async_step_takt(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(data={CONF_TAKT: int(user_input[CONF_TAKT])})
+            return self.async_create_entry(data={**self.config_entry.options, CONF_TAKT: int(user_input[CONF_TAKT]), CONF_STANDORT: bool(user_input.get(CONF_STANDORT, False))})
         schema = vol.Schema(
             {
                 vol.Required(CONF_TAKT, default=self.config_entry.options.get(CONF_TAKT, TAKT_STANDARD)): selector.NumberSelector(
                     selector.NumberSelectorConfig(min=TAKT_MIN, max=TAKT_MAX, step=1, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
-                )
+                ),
+                vol.Required(CONF_STANDORT, default=bool(self.config_entry.options.get(CONF_STANDORT, False))): selector.BooleanSelector(),
             }
         )
-        return self.async_show_form(step_id="takt", data_schema=schema)
+        return self.async_show_form(step_id="takt", data_schema=schema, description_placeholders=LINKS)
 
     async def async_step_hinzufuegen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         fehler: dict[str, str] = {}

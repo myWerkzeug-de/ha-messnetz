@@ -58,18 +58,21 @@
         "title": "myWerkzeug Mitmach-Messnetz",
         "description": "{anzahl} von höchstens {max} Messgeräten eingerichtet. Deine Stationen auf der Karte: [Mitmach-Messnetz]({messnetz}) · [Meine Messstationen]({stationen})",
         "menu_options": {
-          "takt": "Sendetakt ändern",
+          "takt": "Sendetakt und Standort",
           "hinzufuegen": "Messgerät hinzufügen",
           "entfernen": "Messgerät entfernen"
         }
       },
       "takt": {
-        "title": "Sendetakt",
+        "title": "Sendetakt und Standort",
+        "description": "Der Standort ist freiwillig. Er kommt aus den Home-Assistant-Einstellungen (Zuhause) und wird **vor dem Senden auf rund 10 km vergröbert** (0,1°). Auf der [Karte]({messnetz}) erscheint nur dieser grobe Punkt, nie deine Adresse.",
         "data": {
-          "takt": "Alle … Sekunden senden"
+          "takt": "Alle … Sekunden senden",
+          "standort": "Groben Standort an myWerkzeug.de übermitteln"
         },
         "data_description": {
-          "takt": "10 Sekunden reichen. Schneller als einmal je Sekunde lehnt der Empfang ab."
+          "takt": "10 Sekunden reichen. Schneller als einmal je Sekunde lehnt der Empfang ab.",
+          "standort": "Wird auf etwa 10 km gerundet, höchstens einmal pro Stunde gesendet und setzt den Punkt deiner Stationen auf der Karte. Ausschalten ändert den gespeicherten Punkt nicht; den kannst du unter „Meine Messstationen“ löschen."
         }
       },
       "hinzufuegen": {

@@ -18,6 +18,9 @@ CONF_MELDE_SPANNUNG = "spannung"
 CONF_TAKT = "takt"
 
 MAX_GERAETE = 10
+# Standort von Home Assistant mitsenden (Optionen, Standard aus); auf 0,1° gerundet (rund 10 km), höchstens einmal je Stunde
+CONF_STANDORT = "standort"
+STANDORT_ALLE_S = 3600
 TAKT_STANDARD = 10
 TAKT_MIN = 5
 TAKT_MAX = 300

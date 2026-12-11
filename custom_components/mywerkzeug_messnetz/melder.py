@@ -27,6 +27,7 @@ from .const import (
     HZ_MAX,
     HZ_MIN,
     PAUSE_NACH_ABLEHNUNG_S,
+    STANDORT_ALLE_S,
     V_MAX,
     V_MIN,
     WERT_HOECHSTALTER_S,
@@ -59,6 +60,15 @@ def wert_lesen(zustand: State | None, jetzt: datetime, grenze: tuple[float, floa
     return round(wert, 4)
 
 
+def standort_grob(breite: float | None, laenge: float | None) -> tuple[float, float] | None:
+    """Zuhause-Standort auf 0,1° gerundet (rund 10 km); nur plausible Werte in Europa, sonst None."""
+    if breite is None or laenge is None or (breite == 0 and laenge == 0):
+        return None
+    if not (34.0 <= breite <= 72.0 and -25.0 <= laenge <= 45.0):
+        return None
+    return round(float(breite), 1), round(float(laenge), 1)
+
+
 async def schluessel_pruefen(sitzung: aiohttp.ClientSession, schluessel: str) -> str | None:
     """Fragt den Empfang mit leerer Meldung: 422 heißt Schlüssel gültig (nur Werte fehlen). Liefert None oder einen Fehlerschlüssel."""
     try:
@@ -78,7 +88,7 @@ async def schluessel_pruefen(sitzung: aiohttp.ClientSession, schluessel: str) ->
 class Melder:
     """Ein Messgerät: sendet im eingestellten Takt eine Meldung {"hz": …, "v": …} mit seinem Stationsschlüssel."""
 
-    def __init__(self, hass: HomeAssistant, geraet: dict, takt: int) -> None:
+    def __init__(self, hass: HomeAssistant, geraet: dict, takt: int, standort: bool = False) -> None:
         self.hass = hass
         self._schluessel: str = geraet[CONF_SCHLUESSEL]
         self.name: str = geraet.get(CONF_NAME) or "Messgerät"
@@ -87,6 +97,8 @@ class Melder:
         self._frequenz: str | None = (geraet.get(CONF_FREQUENZ) or None) if geraet.get(CONF_MELDE_FREQUENZ, True) else None
         self._spannung: str | None = (geraet.get(CONF_SPANNUNG) or None) if geraet.get(CONF_MELDE_SPANNUNG, True) else None
         self._takt = takt
+        self._standort = standort
+        self._standort_gesendet: datetime | None = None
         self._abmelden: Callable[[], None] | None = None
         self._laeuft = False
         self._pause_bis: datetime | None = None
@@ -138,6 +150,12 @@ class Melder:
         if not inhalt:
             self._melden("kein_wert")
             return
+        mit_ort = False
+        if self._standort and (self._standort_gesendet is None or (jetzt - self._standort_gesendet).total_seconds() >= STANDORT_ALLE_S):
+            ort = standort_grob(self.hass.config.latitude, self.hass.config.longitude)
+            if ort is not None:
+                inhalt["breite"], inhalt["laenge"] = ort
+                mit_ort = True
         sitzung = async_get_clientsession(self.hass)
         try:
             async with sitzung.post(
@@ -158,6 +176,8 @@ class Melder:
         if code == 200:
             self._pause_bis = None
             self.gesendet += 1
+            if mit_ort:
+                self._standort_gesendet = jetzt
             self.letzte_meldung = jetzt
             self._melden("gesendet")
         elif code in (401, 423):

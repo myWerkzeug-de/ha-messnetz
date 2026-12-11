@@ -58,18 +58,21 @@
         "title": "myWerkzeug Mitmach-Messnetz",
         "description": "{anzahl} of at most {max} devices. Your stations on the map: [Messnetz]({messnetz}) · [Meine Messstationen]({stationen})",
         "menu_options": {
-          "takt": "Change send interval",
+          "takt": "Send interval and location",
           "hinzufuegen": "Add device",
           "entfernen": "Remove device"
         }
       },
       "takt": {
-        "title": "Send interval",
+        "title": "Send interval and location",
+        "description": "Location is optional. It comes from your Home Assistant home location and is **coarsened to about 10 km before sending** (0.1°). Only this rough point is shown on the [map]({messnetz}), never your address.",
         "data": {
-          "takt": "Send every … seconds"
+          "takt": "Send every … seconds",
+          "standort": "Send rough location to myWerkzeug.de"
         },
         "data_description": {
-          "takt": "10 seconds is enough."
+          "takt": "10 seconds is enough.",
+          "standort": "Rounded to about 10 km, sent at most once per hour, sets the point of your stations on the map. Turning it off does not remove the stored point; you can clear it under “Meine Messstationen”."
         }
       },
       "hinzufuegen": {
