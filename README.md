@@ -4,16 +4,16 @@
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 
-Melden Sie die **Netzfrequenz** und die **Spannung** Ihrer Messsteckdose oder Ihres Energiezählers aus Home Assistant an das
+Melde die **Netzfrequenz** und die **Spannung** deiner Messsteckdose oder deines Energiezählers aus Home Assistant an das
 [Mitmach-Messnetz](https://www.mywerkzeug.de/netz/messnetz/) von [myWerkzeug.de](https://www.mywerkzeug.de/). Haushalte in ganz
 Deutschland messen gemeinsam, wie stabil das Stromnetz gerade ist. Jede Station wird laufend mit der Referenzmessung Freiburg
-(Energy-Charts, Fraunhofer ISE) verglichen und erscheint nach einer Probezeit auf der Karte.
+(Energy-Charts, Fraunhofer ISE) verglichen und erscheint sofort auf der Karte.
 
 ## Funktionen
 
 - Einrichtung komplett über die Oberfläche, kein YAML
 - Messgerät auswählen, Frequenz und Spannung einzeln an- oder abschalten; passende Sensoren werden selbst gefunden
-- Bis zu **drei Messgeräte**, jedes mit eigener Station
+- Bis zu **zehn Messgeräte**, jedes mit eigener Station
 - Schlüssel wird beim Einrichten direkt geprüft
 - Status-Sensor je Station zeigt, ob die Meldungen ankommen
 - Sendetakt einstellbar (Standard 10 Sekunden), Messgeräte später hinzufügen oder entfernen
@@ -44,7 +44,7 @@ Alternativ das ZIP von [www.mywerkzeug.de/netz/mitmachen](https://www.mywerkzeug
    anlegen (kostenloses Konto) und den Schlüssel kopieren.
 2. [![Integration hinzufügen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=mywerkzeug_messnetz)
    oder *Einstellungen → Geräte & Dienste → Integration hinzufügen → myWerkzeug Mitmach-Messnetz*.
-3. Schlüssel einfügen, Messgerät wählen und ankreuzen, was gemeldet werden soll. Bei Geräten mit mehreren Phasen wählen Sie den
+3. Schlüssel einfügen, Messgerät wählen und ankreuzen, was gemeldet werden soll. Bei Geräten mit mehreren Phasen wählst du den
    Sensor aus. Danach ein weiteres Messgerät hinzufügen oder fertig.
 
 | Messgerät wählen | Sensor zuordnen |

@@ -1,4 +1,4 @@
-"""myWerkzeug Mitmach-Messnetz: meldet Netzfrequenz und Spannung von bis zu drei Messgeräten aus Home Assistant
+"""myWerkzeug Mitmach-Messnetz: meldet Netzfrequenz und Spannung von bis zu zehn Messgeräten aus Home Assistant
 an www.mywerkzeug.de/netz/messnetz/. Anleitung: https://www.mywerkzeug.de/netz/mitmachen/
 """
 

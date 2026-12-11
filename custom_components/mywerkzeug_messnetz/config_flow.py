@@ -2,7 +2,7 @@
 
 Je Messgerät: Stationsschlüssel von myWerkzeug.de, Messgerät aus Home Assistant und Häkchen, ob Frequenz und/oder Spannung gemeldet
 werden. Die passenden Sensoren des Geräts werden selbst gefunden; nur wenn es mehrere gibt (z. B. drei Phasen), wird nachgefragt.
-Bis zu drei Messgeräte in einer Integration. Der Schlüssel wird beim Empfang geprüft, bevor etwas gespeichert wird.
+Bis zu zehn Messgeräte in einer Integration. Der Schlüssel wird beim Empfang geprüft, bevor etwas gespeichert wird.
 """
 
 from __future__ import annotations
@@ -214,7 +214,7 @@ class MessnetzConfigFlow(_GeraetSchritte, ConfigFlow, domain=DOMAIN):
 
 
 class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
-    """Optionen: Sendetakt, Messgerät hinzufügen (bis drei) oder entfernen."""
+    """Optionen: Sendetakt, Messgerät hinzufügen (bis zehn) oder entfernen."""
 
     def __init__(self) -> None:
         self._neu = {}
