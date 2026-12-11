@@ -41,8 +41,14 @@ from .const import (
     TAKT_MAX,
     TAKT_MIN,
     TAKT_STANDARD,
+    CONF_HOECHSTALTER,
+    CONF_HOECHSTALTER_AUTO,
+    HOECHSTALTER_STUFEN,
+    RATE_GRUEN_S,
+    WERT_HOECHSTALTER_S,
 )
 from .melder import schluessel_pruefen
+from .rate import ampel, dauer_text, hoechstalter_vorschlag, mittlere_abstaende
 
 SCHLUESSEL_MUSTER = re.compile(r"^mw_[0-9a-f]{40}$")
 LINKS = {"mitmachen": SEITE_MITMACHEN, "stationen": SEITE_STATIONEN, "messnetz": SEITE_MESSNETZ}
@@ -62,8 +68,26 @@ def sensoren_des_geraets(hass: HomeAssistant, geraet_id: str, art: SensorDeviceC
     return sorted(treffer)
 
 
+def alle_sensoren(hass: HomeAssistant) -> list[tuple[str, str | None, SensorDeviceClass]]:
+    """Alle aktiven Frequenz- und Spannungssensoren: (entity_id, Geräte-ID, Art)."""
+    treffer = []
+    for e in er.async_get(hass).entities.values():
+        if e.domain != "sensor" or e.disabled_by is not None or e.platform == DOMAIN:
+            continue
+        klasse = e.device_class or e.original_device_class
+        einheit = e.unit_of_measurement or ((st := hass.states.get(e.entity_id)) and st.attributes.get("unit_of_measurement"))
+        for art in (SensorDeviceClass.FREQUENCY, SensorDeviceClass.VOLTAGE):
+            if klasse == art or (klasse is None and einheit in EINHEIT[art]):
+                treffer.append((e.entity_id, e.device_id, art))
+    return treffer
+
+
+def _hoechstalter_text(sek: int) -> str:
+    return f"{sek // 60} Minuten" if sek < 3600 else (f"{sek // 3600} Stunde" if sek == 3600 else f"{sek // 3600} Stunden")
+
+
 def _name(hass: HomeAssistant, entity_id: str) -> str:
-    s = hass.states.get(entity_id)
+    s = hass.states.get(entity_id)  # Name mit aktuellem Wert
     return f"{s.name if s else entity_id} ({s.state} {s.attributes.get('unit_of_measurement', '')})".strip() if s else entity_id
 
 
@@ -97,6 +121,65 @@ class _GeraetSchritte:
     _liste: list[dict[str, Any]]
     _neu: dict[str, Any]
     _kandidaten: dict[str, list[str]]
+    _raten: dict[str, float | None] | None = None
+    _geraete_optionen: list[selector.SelectOptionDict] | None = None
+
+    async def _optionen_laden(self) -> None:
+        """Einmal je Assistent: Update-Rate aller Frequenz- und Spannungssensoren (Verlauf 24 h), Geräte danach sortiert, die besten oben."""
+        if self._geraete_optionen is not None:
+            return
+        sensoren = alle_sensoren(self.hass)
+        self._raten = await mittlere_abstaende(self.hass, [e for e, _, _ in sensoren])
+        geraete: dict[str, dict[str, Any]] = {}
+        for e, geraet, art in sensoren:
+            if not geraet:
+                continue
+            g = geraete.setdefault(geraet, {"hz": [], "v": []})
+            g["hz" if art == SensorDeviceClass.FREQUENCY else "v"].append(self._raten.get(e))
+        reg = dr.async_get(self.hass)
+        zeilen = []
+        for geraet, g in geraete.items():
+            d = reg.async_get(geraet)
+            if d is None:
+                continue
+            name = d.name_by_user or d.name or geraet
+            raten = [r for r in g["hz"] if r is not None]
+            if g["hz"]:
+                r = min(raten) if raten else None
+                text = f"{ampel(r)} {name} · Frequenz {dauer_text(r)}"
+                rang = (0, r if r is not None else 1e12)
+            else:
+                rv = [r for r in g["v"] if r is not None]
+                r = min(rv) if rv else None
+                text = f"{ampel(r)} {name} · nur Spannung, {dauer_text(r)}"
+                rang = (1, r if r is not None else 1e12)
+            zeilen.append((rang, name.lower(), selector.SelectOptionDict(value=geraet, label=text)))
+        self._geraete_optionen = [z[2] for z in sorted(zeilen, key=lambda z: (z[0], z[1]))]
+
+    def _rate(self, entity_id: str | None) -> float | None:
+        return (self._raten or {}).get(entity_id) if entity_id else None
+
+    def _bessere(self, ausser: str | None) -> list[str]:
+        """Bis zu drei andere Frequenzsensoren, die häufig melden (grün), die besten zuerst."""
+        kandidaten = [(r, e) for e, r in (self._raten or {}).items() if r is not None and r <= RATE_GRUEN_S and e != ausser
+                      and (st := self.hass.states.get(e)) and st.attributes.get("device_class") == SensorDeviceClass.FREQUENCY]
+        return [e for _, e in sorted(kandidaten)[:3]]
+
+    def _bericht(self, g: dict[str, Any]) -> str:
+        """Zusammenfassung am Ende des Assistenten: Sensoren mit Ampel, Höchstalter und, wenn nötig, bessere Sensoren."""
+        zeilen = [f"**{g.get(CONF_NAME) or 'Messgerät'}**"]
+        for titel, feld in (("Frequenz", CONF_FREQUENZ), ("Spannung", CONF_SPANNUNG)):
+            if e := g.get(feld):
+                r = self._rate(e)
+                zeilen.append(f"- {titel}: {_name(self.hass, e)} · {ampel(r)} meldet {dauer_text(r)}")
+        alter = int(g.get(CONF_HOECHSTALTER, WERT_HOECHSTALTER_S))
+        zeilen.append(f"- Ältere Werte bis {_hoechstalter_text(alter)}" + (" (automatisch gewählt)" if g.get(CONF_HOECHSTALTER_AUTO) else ""))
+        r = self._rate(g.get(CONF_FREQUENZ))
+        if g.get(CONF_FREQUENZ) and r is not None and r > RATE_GRUEN_S:
+            zeilen.append("\n⚠️ Dieses Gerät meldet die Frequenz nur selten, meist nur bei einer Änderung. Live auf der Karte erscheint es dann nur kurz nach jeder Meldung, ältere Werte zählen für die Genauigkeit.")
+            if bessere := self._bessere(g.get(CONF_FREQUENZ)):
+                zeilen.append("Häufiger melden zum Beispiel:\n" + "\n".join(f"- {_name(self.hass, e)} · {ampel(self._rate(e))} {dauer_text(self._rate(e))}" for e in bessere))
+        return "\n".join(zeilen)
 
     def _geraet_schema(self, vorgabe: dict[str, Any], mit_schluessel: bool = True) -> vol.Schema:
         schluessel = {
@@ -107,17 +190,19 @@ class _GeraetSchritte:
         return vol.Schema(
             {
                 **schluessel,
-                vol.Optional(CONF_GERAET, description={"suggested_value": vorgabe.get(CONF_GERAET)}): selector.DeviceSelector(
-                    selector.DeviceSelectorConfig(
-                        entity=[
-                            selector.EntityFilterSelectorConfig(domain="sensor", device_class=SensorDeviceClass.FREQUENCY),
-                            selector.EntityFilterSelectorConfig(domain="sensor", device_class=SensorDeviceClass.VOLTAGE),
-                        ]
-                    )
+                vol.Optional(CONF_GERAET, description={"suggested_value": vorgabe.get(CONF_GERAET)}): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=self._geraete_optionen or [], mode=selector.SelectSelectorMode.DROPDOWN)
                 ),
                 vol.Required(CONF_MELDE_FREQUENZ, default=vorgabe.get(CONF_MELDE_FREQUENZ, True)): selector.BooleanSelector(),
                 vol.Required(CONF_MELDE_SPANNUNG, default=vorgabe.get(CONF_MELDE_SPANNUNG, True)): selector.BooleanSelector(),
                 vol.Optional(CONF_NAME, description={"suggested_value": vorgabe.get(CONF_NAME)}): selector.TextSelector(),
+                vol.Required(CONF_HOECHSTALTER, default=str(vorgabe.get(CONF_HOECHSTALTER, "auto"))): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[selector.SelectOptionDict(value="auto", label="Automatisch nach der gemessenen Update-Rate (empfohlen)")]
+                        + [selector.SelectOptionDict(value=str(x), label=_hoechstalter_text(x) + (" (Standard für häufig meldende Geräte)" if x == WERT_HOECHSTALTER_S else "")) for x in HOECHSTALTER_STUFEN],
+                        mode=selector.SelectSelectorMode.DROPDOWN,
+                    )
+                ),
                 **_ort_felder(vorgabe),
             }
         )
@@ -174,8 +259,8 @@ class _GeraetSchritte:
             if self._neu.get(CONF_GERAET):
                 liste = self._kandidaten.get(art, [])
                 if len(liste) > 1:
-                    felder[vol.Required(art, default=liste[0])] = selector.SelectSelector(
-                        selector.SelectSelectorConfig(options=[selector.SelectOptionDict(value=e, label=_name(self.hass, e)) for e in liste])
+                    felder[vol.Required(art, default=min(liste, key=lambda x: self._rate(x) or 1e12))] = selector.SelectSelector(
+                        selector.SelectSelectorConfig(options=[selector.SelectOptionDict(value=e, label=f"{ampel(self._rate(e))} {_name(self.hass, e)} · {dauer_text(self._rate(e))}") for e in sorted(liste, key=lambda x: self._rate(x) or 1e12)])
                     )
             else:
                 felder[vol.Required(art)] = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", device_class=klasse))
@@ -198,6 +283,13 @@ class _GeraetSchritte:
                 CONF_LAENGE: self._neu.get(CONF_LAENGE),
             }
         )
+        wahl = str(g.get(CONF_HOECHSTALTER) or "auto")
+        if wahl == "auto":
+            r = self._rate(eintrag[CONF_FREQUENZ]) if eintrag[CONF_FREQUENZ] else self._rate(eintrag[CONF_SPANNUNG])
+            eintrag[CONF_HOECHSTALTER], eintrag[CONF_HOECHSTALTER_AUTO] = hoechstalter_vorschlag(r), True
+        else:
+            eintrag[CONF_HOECHSTALTER], eintrag[CONF_HOECHSTALTER_AUTO] = int(wahl), False
+        self._letzter = eintrag
         if getattr(self, "_ersetzen", None) is not None:
             self._liste[self._ersetzen] = eintrag   # Bearbeiten: an derselben Stelle, gleicher Schlüssel
         else:
@@ -205,7 +297,7 @@ class _GeraetSchritte:
 
 
 class MessnetzConfigFlow(_GeraetSchritte, ConfigFlow, domain=DOMAIN):
-    VERSION = 2
+    VERSION = 3
 
     def __init__(self) -> None:
         self._liste = []
@@ -215,6 +307,7 @@ class MessnetzConfigFlow(_GeraetSchritte, ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if self._async_current_entries():
             return self.async_abort(reason="single_instance_allowed")
+        await self._optionen_laden()
         fehler: dict[str, str] = {}
         if user_input is not None:
             fehler = await self._geraet_pruefen(user_input)
@@ -244,7 +337,8 @@ class MessnetzConfigFlow(_GeraetSchritte, ConfigFlow, domain=DOMAIN):
         return self._menue()
 
     def _menue(self) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="weiter", menu_options=["user", "fertig"], description_placeholders={"anzahl": str(len(self._liste)), "max": str(MAX_GERAETE)})
+        bericht = self._bericht(self._letzter) if getattr(self, "_letzter", None) else ""
+        return self.async_show_menu(step_id="weiter", menu_options=["user", "fertig"], description_placeholders={"anzahl": str(len(self._liste)), "max": str(MAX_GERAETE), "bericht": bericht})
 
     async def async_step_fertig(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self._anlegen()
@@ -297,6 +391,7 @@ class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
         return self.async_show_form(step_id="bearbeiten", data_schema=vol.Schema({vol.Required("welches"): selector.SelectSelector(selector.SelectSelectorConfig(options=optionen))}))
 
     async def async_step_aendern(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        await self._optionen_laden()
         alt = self._liste[self._ersetzen]
         fehler: dict[str, str] = {}
         if user_input is not None:
@@ -305,14 +400,16 @@ class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
                 if self._braucht_zuordnung():
                     return await self.async_step_zuordnen()
                 self._uebernehmen()
-                return self._speichern()
+                return await self.async_step_ergebnis()
         vorgabe = user_input or {
             CONF_GERAET: alt.get(CONF_GERAET), CONF_NAME: alt.get(CONF_NAME), CONF_BREITE: alt.get(CONF_BREITE), CONF_LAENGE: alt.get(CONF_LAENGE),
             CONF_MELDE_FREQUENZ: alt.get(CONF_MELDE_FREQUENZ, True), CONF_MELDE_SPANNUNG: alt.get(CONF_MELDE_SPANNUNG, True),
+            CONF_HOECHSTALTER: "auto" if alt.get(CONF_HOECHSTALTER_AUTO) else str(alt.get(CONF_HOECHSTALTER, WERT_HOECHSTALTER_S)),
         }
         return self.async_show_form(step_id="aendern", data_schema=self._geraet_schema(vorgabe, mit_schluessel=False), errors=fehler)
 
     async def async_step_hinzufuegen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        await self._optionen_laden()
         fehler: dict[str, str] = {}
         if user_input is not None:
             fehler = await self._geraet_pruefen(user_input)
@@ -320,7 +417,7 @@ class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
                 if self._braucht_zuordnung():
                     return await self.async_step_zuordnen()
                 self._uebernehmen()
-                return self._speichern()
+                return await self.async_step_ergebnis()
         return self.async_show_form(
             step_id="hinzufuegen", data_schema=self._geraet_schema(user_input or {}), errors=fehler,
             description_placeholders={**LINKS, "nummer": str(len(self._liste) + 1), "max": str(MAX_GERAETE)},
@@ -329,7 +426,7 @@ class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
     async def async_step_zuordnen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             self._uebernehmen(user_input)
-            return self._speichern()
+            return await self.async_step_ergebnis()
         return self.async_show_form(step_id="zuordnen", data_schema=self._zuordnen_schema(), description_placeholders={"name": self._neu.get(CONF_NAME) or ""})
 
     async def async_step_entfernen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -338,6 +435,12 @@ class MessnetzOptionsFlow(_GeraetSchritte, OptionsFlow):
             return self._speichern()
         optionen = [selector.SelectOptionDict(value=str(i), label=g.get(CONF_NAME) or f"Messgerät {i + 1}") for i, g in enumerate(self._liste)]
         return self.async_show_form(step_id="entfernen", data_schema=vol.Schema({vol.Required("welches"): selector.SelectSelector(selector.SelectSelectorConfig(options=optionen))}))
+
+    async def async_step_ergebnis(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Letzter Schritt des Assistenten: Zusammenfassung mit Update-Rate und, wenn nötig, besseren Sensoren; Bestätigen speichert."""
+        if user_input is not None:
+            return self._speichern()
+        return self.async_show_form(step_id="ergebnis", data_schema=vol.Schema({}), description_placeholders={"bericht": self._bericht(self._letzter)})
 
     def _speichern(self) -> ConfigFlowResult:
         self.hass.config_entries.async_update_entry(self.config_entry, data={CONF_GERAETE: self._liste})

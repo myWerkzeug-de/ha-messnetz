@@ -11,6 +11,7 @@ import aiohttp
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State, callback
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
@@ -33,40 +34,65 @@ from .const import (
     V_MAX,
     V_MIN,
     WERT_HOECHSTALTER_S,
+    CONF_HOECHSTALTER,
+    DOMAIN,
+    REPARATUR_NACH_S,
 )
 
 _LOGGER = logging.getLogger(__name__)
 
 # Zustände des Status-Sensors (Übersetzungen in translations/*.json)
-ZUSTAENDE = ["bereit", "gesendet", "kein_wert", "schluessel_falsch", "pausiert", "abgelehnt", "zu_schnell", "server", "keine_verbindung"]
+ZUSTAENDE = ["bereit", "gesendet", "wartet", "kein_wert", "schluessel_falsch", "pausiert", "abgelehnt", "zu_schnell", "server", "keine_verbindung"]
 
 
-def wert_pruefen(zustand: State | None, jetzt: datetime, grenze: tuple[float, float], mhz_moeglich: bool = False) -> tuple[float | None, str | None]:
-    """Gibt (Wert, None) zurück, wenn der Sensorwert frisch und plausibel ist, sonst (None, Grund)."""
+def wert_pruefen(
+    zustand: State | None, jetzt: datetime, grenze: tuple[float, float], mhz_moeglich: bool = False, hoechstalter: int = WERT_HOECHSTALTER_S
+) -> tuple[float | None, str | None, datetime | None]:
+    """Gibt (Wert, None, Messzeit) zurück, wenn der Sensorwert plausibel und höchstens `hoechstalter` Sekunden alt ist, sonst (None, Grund, Messzeit)."""
     if zustand is None:
-        return None, "Sensor nicht gefunden"
+        return None, "Sensor nicht gefunden", None
     if zustand.state in (STATE_UNAVAILABLE, STATE_UNKNOWN, ""):
-        return None, "Sensor nicht verfügbar"
+        return None, "Sensor nicht verfügbar", None
     try:
         wert = float(str(zustand.state).strip().replace(",", "."))   # auch Dezimalkomma, z. B. aus Vorlagen-Sensoren
     except (TypeError, ValueError):
-        return None, "keine Zahl"
+        return None, "keine Zahl", None
     einheit = (zustand.attributes.get("unit_of_measurement") or "").strip()
     if mhz_moeglich and einheit == "mHz":
         wert /= 1000.0
     elif einheit == "kV":
         wert *= 1000.0
     gemeldet = getattr(zustand, "last_reported", None) or zustand.last_updated
-    if (jetzt - gemeldet).total_seconds() > WERT_HOECHSTALTER_S:
-        return None, "älter als 5 Minuten"
+    if (jetzt - gemeldet).total_seconds() > hoechstalter:
+        return None, "älter als erlaubt", gemeldet
     if not grenze[0] <= wert <= grenze[1]:
-        return None, "außerhalb des gültigen Bereichs"
-    return round(wert, 4), None
+        return None, "außerhalb des gültigen Bereichs", gemeldet
+    return round(wert, 4), None, gemeldet
 
 
-def wert_lesen(zustand: State | None, jetzt: datetime, grenze: tuple[float, float], mhz_moeglich: bool = False) -> float | None:
-    """Gibt den Sensorwert zurück, wenn er frisch und plausibel ist, sonst None."""
-    return wert_pruefen(zustand, jetzt, grenze, mhz_moeglich)[0]
+def wert_lesen(
+    zustand: State | None, jetzt: datetime, grenze: tuple[float, float], mhz_moeglich: bool = False, hoechstalter: int = WERT_HOECHSTALTER_S
+) -> float | None:
+    """Gibt den Sensorwert zurück, wenn er plausibel und nicht zu alt ist, sonst None."""
+    return wert_pruefen(zustand, jetzt, grenze, mhz_moeglich, hoechstalter)[0]
+
+
+def auswahl(werte: dict[str, tuple[float, datetime]], gesendet: dict[str, datetime], jetzt: datetime) -> tuple[dict[str, float], int | None]:
+    """Was in diesem Takt gesendet wird (rein). werte: Feld → (Wert, Messzeit) aller gültigen Werte.
+
+    Werte bis WERT_HOECHSTALTER_S gehen wie bisher in jedem Takt ohne Messzeit (live). Ältere gehen genau einmal je neuer Messung,
+    mit Messzeit „ts“ (Unix-Sekunden); Felder, deren Messzeit mehr als 30 s vor der jüngsten liegt, warten auf den nächsten Takt.
+    Liefert (Inhalt, ts oder None); leerer Inhalt heißt: nichts Neues.
+    """
+    frisch = {f: w for f, (w, z) in werte.items() if (jetzt - z).total_seconds() <= WERT_HOECHSTALTER_S}
+    if frisch:
+        return frisch, None
+    neu = {f: (w, z) for f, (w, z) in werte.items() if f not in gesendet or z > gesendet[f]}
+    if not neu:
+        return {}, None
+    juengste = max(z for _, z in neu.values())
+    inhalt = {f: w for f, (w, z) in neu.items() if (juengste - z).total_seconds() <= 30}
+    return inhalt, int(juengste.timestamp())
 
 
 def standort_grob(breite: float | None, laenge: float | None) -> tuple[float, float] | None:
@@ -120,6 +146,11 @@ class Melder:
         self.fehler: str | None = None
         self.frequenz_grund: str | None = None   # warum die Frequenz zuletzt nicht mitging (None = gesendet)
         self.spannung_grund: str | None = None
+        self.hoechstalter = int(geraet.get(CONF_HOECHSTALTER, WERT_HOECHSTALTER_S))
+        self.wert_alter_s: int | None = None      # Alter des jüngsten gültigen Sensorwerts
+        self._gesendet_zeit: dict[str, datetime] = {}   # Messzeit je Feld, die zuletzt mit „ts“ gesendet wurde
+        self._ohne_seit: datetime | None = None   # seit wann nichts gesendet wurde (für den Reparaturhinweis)
+        self._entry_id: str | None = None
 
     @callback
     def hoeren(self, rueckruf: Callable[[], None]) -> Callable[[], None]:
@@ -142,6 +173,25 @@ class Melder:
         for rueckruf in list(self._hoerer):
             rueckruf()
 
+    def _ohne_wert(self, jetzt: datetime, zustand: str) -> None:
+        """Nichts Neues zu senden: Zustand setzen und nach REPARATUR_NACH_S einen Reparaturhinweis zeigen."""
+        if self._ohne_seit is None:
+            self._ohne_seit = jetzt
+        elif (jetzt - self._ohne_seit).total_seconds() >= REPARATUR_NACH_S:
+            self._hinweis(True)
+        self._melden(zustand)
+
+    def _hinweis(self, an: bool) -> None:
+        """Reparaturhinweis „Messgerät meldet zu selten“ (Einstellungen → Reparaturen) setzen oder entfernen."""
+        kennung = f"selten_{self.kennung}"
+        if an:
+            ir.async_create_issue(
+                self.hass, DOMAIN, kennung, is_fixable=False, severity=ir.IssueSeverity.WARNING, translation_key="selten",
+                translation_placeholders={"name": self.name, "stunden": str(round(self.hoechstalter / 3600, 1)).replace(".", ",")},
+            )
+        else:
+            ir.async_delete_issue(self.hass, DOMAIN, kennung)
+
     async def _takt_schlag(self, _jetzt: datetime) -> None:
         if self._laeuft:
             return
@@ -155,16 +205,29 @@ class Melder:
             self._laeuft = False
 
     async def _senden(self, jetzt: datetime) -> None:
-        inhalt: dict[str, float] = {}
-        hz, self.frequenz_grund = wert_pruefen(self.hass.states.get(self._frequenz), jetzt, (HZ_MIN, HZ_MAX), True) if self._frequenz else (None, "nicht gewählt")
-        if hz is not None:
-            inhalt["hz"] = hz
-        v, self.spannung_grund = wert_pruefen(self.hass.states.get(self._spannung), jetzt, (V_MIN, V_MAX)) if self._spannung else (None, "nicht gewählt")
-        if v is not None:
-            inhalt["v"] = v
+        werte: dict[str, tuple[float, datetime]] = {}
+        zeiten: list[datetime] = []
+        for feld, sensor, grenze, mhz, attr in (("hz", self._frequenz, (HZ_MIN, HZ_MAX), True, "frequenz_grund"), ("v", self._spannung, (V_MIN, V_MAX), False, "spannung_grund")):
+            if not sensor:
+                setattr(self, attr, "nicht gewählt")
+                continue
+            w, grund, zeit = wert_pruefen(self.hass.states.get(sensor), jetzt, grenze, mhz, self.hoechstalter)
+            setattr(self, attr, grund)
+            if zeit is not None:
+                zeiten.append(zeit)
+            if w is not None and zeit is not None:
+                werte[feld] = (w, zeit)
+        self.wert_alter_s = int((jetzt - max(zeiten)).total_seconds()) if zeiten else None
+        inhalt, ts = auswahl(werte, self._gesendet_zeit, jetzt)
         if not inhalt:
-            self._melden("kein_wert")
+            if werte:
+                for attr, feld in (("frequenz_grund", "hz"), ("spannung_grund", "v")):
+                    if feld in werte:
+                        setattr(self, attr, "schon gesendet, wartet auf neuen Wert")
+            self._ohne_wert(jetzt, "wartet" if werte else "kein_wert")
             return
+        if ts is not None:
+            inhalt["ts"] = ts
         mit_ort = False
         if (self._eigener_ort or self._standort) and (self._standort_gesendet is None or (jetzt - self._standort_gesendet).total_seconds() >= STANDORT_ALLE_S):
             ort = self._eigener_ort or standort_grob(self.hass.config.latitude, self.hass.config.longitude)
@@ -190,6 +253,12 @@ class Melder:
         fehler = daten.get("fehler") if isinstance(daten, dict) else None
         if code == 200:
             self._pause_bis = None
+            if ts is not None:
+                for feld in ("hz", "v"):
+                    if feld in inhalt:
+                        self._gesendet_zeit[feld] = werte[feld][1]
+            self._ohne_seit = None
+            self._hinweis(False)
             self.gesendet += 1
             if mit_ort:
                 self._standort_gesendet = jetzt

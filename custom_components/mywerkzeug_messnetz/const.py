@@ -6,7 +6,7 @@ SEITE_MITMACHEN = "https://www.mywerkzeug.de/netz/mitmachen/"
 SEITE_MESSNETZ = "https://www.mywerkzeug.de/netz/messnetz/"
 SEITE_STATIONEN = "https://www.mywerkzeug.de/konto/messstationen.php"
 
-# Einträge im Konfigurationseintrag (Version 2): Liste von Messgeräten, je mit eigenem Stationsschlüssel
+# Einträge im Konfigurationseintrag (Version 3, seit 1.1 mit Höchstalter je Messgerät): Liste von Messgeräten, je mit eigenem Stationsschlüssel
 CONF_GERAETE = "geraete"
 CONF_SCHLUESSEL = "schluessel"
 CONF_GERAET = "geraet"           # Geräte-ID in Home Assistant (kann fehlen, wenn nur Sensoren gewählt wurden)
@@ -38,3 +38,21 @@ V_MIN, V_MAX = 180.0, 270.0
 WERT_HOECHSTALTER_S = 300
 # Nach abgelehntem Schlüssel oder pausierter Station erst nach dieser Pause wieder versuchen
 PAUSE_NACH_ABLEHNUNG_S = 300
+
+# Version 1.1 (Thomas 2026-12-11): Geräte, die nur bei Änderung melden (z. B. HmIP-PSM-2), dürfen ältere Werte schicken.
+# Bis WERT_HOECHSTALTER_S geht ein Wert wie bisher live (jeder Takt); ältere Werte bis zum Höchstalter des Messgeräts gehen genau
+# einmal je neuer Messung mit ihrer Messzeit „ts“ an den Empfang (dort nur Archiv, Genauigkeit und „letzter Messwert“, nie live).
+CONF_HOECHSTALTER = "hoechstalter"
+CONF_HOECHSTALTER_AUTO = "hoechstalter_auto"
+HOECHSTALTER_STUFEN = (300, 900, 1800, 3600, 7200, 14400, 21600)
+HOECHSTALTER_MIN, HOECHSTALTER_MAX = 60, 21600
+# Ampel der gemessenen Update-Rate (mittlerer Abstand in den letzten 24 h)
+RATE_GRUEN_S = 300
+RATE_GELB_S = 1800
+# So lange ohne gesendeten Wert: Reparaturhinweis in Home Assistant
+REPARATUR_NACH_S = 3600
+
+# Karte in Home Assistant (Version 1.1): öffentliche Messnetz-Daten wie auf der Website
+DATEN_ADRESSE = "https://www.mywerkzeug.de/api/netz.php?teil=messnetz"
+DATEN_TAKT_S = 30
+KARTE_URL = "/mywerkzeug_messnetz/messnetz-karte.js"

@@ -11,16 +11,18 @@
           "spannung": "Report voltage",
           "name": "Station name (optional)",
           "breite": "Latitude for the map (optional)",
-          "laenge": "Longitude for the map (optional)"
+          "laenge": "Longitude for the map (optional)",
+          "hoechstalter": "Accept older values up to"
         },
         "data_description": {
           "schluessel": "Starts with mw_. You get it under “Meine Messstationen” on myWerkzeug.de, one key per device.",
-          "geraet": "Devices with a frequency or voltage sensor are shown, e.g. a Shelly smart plug. Leave empty to pick sensors yourself.",
+          "geraet": "Sorted by the measured update rate of the last 24 hours, best first: 🟢 at least every 5 minutes, 🟡 up to 30 minutes, 🔴 less often, ⚪ no history. Leave empty to pick the sensors yourself.",
           "frequenz": "Frequency is the same across the grid and is compared with Freiburg.",
           "spannung": "Voltage is a local value at your socket.",
           "name": "How the station appears in Home Assistant. Defaults to the device name.",
           "breite": "Own map point for this station, e.g. 48.1. Rounded to about 10 km before sending. Leave empty for no own point.",
-          "laenge": "E.g. 9.8. Only together with the latitude."
+          "laenge": "E.g. 9.8. Only together with the latitude.",
+          "hoechstalter": "Some devices (e.g. HomeMatic IP) only report on change. “Automatic” picks a value from the measured update rate: 5 minutes for frequent reporters, longer otherwise. Values older than 5 minutes are sent once with their measurement time and count towards accuracy, not as a live value."
         }
       },
       "zuordnen": {
@@ -34,7 +36,7 @@
       },
       "weiter": {
         "title": "Device saved",
-        "description": "{anzahl} of at most {max} devices set up.",
+        "description": "{anzahl} of at most {max} devices set up.\n\n{bericht}",
         "menu_options": {
           "user": "Add another device",
           "fertig": "Done"
@@ -92,16 +94,18 @@
           "spannung": "Report voltage",
           "name": "Station name (optional)",
           "breite": "Latitude for the map (optional)",
-          "laenge": "Longitude for the map (optional)"
+          "laenge": "Longitude for the map (optional)",
+          "hoechstalter": "Accept older values up to"
         },
         "data_description": {
           "schluessel": "Starts with mw_. You get it under “Meine Messstationen” on myWerkzeug.de, one key per device.",
-          "geraet": "Devices with a frequency or voltage sensor are shown, e.g. a Shelly smart plug. Leave empty to pick sensors yourself.",
+          "geraet": "Sorted by the measured update rate of the last 24 hours, best first: 🟢 at least every 5 minutes, 🟡 up to 30 minutes, 🔴 less often, ⚪ no history. Leave empty to pick the sensors yourself.",
           "frequenz": "Frequency is the same across the grid and is compared with Freiburg.",
           "spannung": "Voltage is a local value at your socket.",
           "name": "How the station appears in Home Assistant. Defaults to the device name.",
           "breite": "Own map point for this station, e.g. 48.1. Rounded to about 10 km before sending. Leave empty for no own point.",
-          "laenge": "E.g. 9.8. Only together with the latitude."
+          "laenge": "E.g. 9.8. Only together with the latitude.",
+          "hoechstalter": "Some devices (e.g. HomeMatic IP) only report on change. “Automatic” picks a value from the measured update rate: 5 minutes for frequent reporters, longer otherwise. Values older than 5 minutes are sent once with their measurement time and count towards accuracy, not as a live value."
         }
       },
       "zuordnen": {
@@ -136,16 +140,22 @@
           "spannung": "Report voltage",
           "name": "Station name (optional)",
           "breite": "Latitude for the map (optional)",
-          "laenge": "Longitude for the map (optional)"
+          "laenge": "Longitude for the map (optional)",
+          "hoechstalter": "Accept older values up to"
         },
         "data_description": {
-          "geraet": "Devices with a frequency or voltage sensor are shown, e.g. a Shelly smart plug. Leave empty to pick sensors yourself.",
+          "geraet": "Sorted by the measured update rate of the last 24 hours, best first: 🟢 at least every 5 minutes, 🟡 up to 30 minutes, 🔴 less often, ⚪ no history. Leave empty to pick the sensors yourself.",
           "frequenz": "Frequency is the same across the grid and is compared with Freiburg.",
           "spannung": "Voltage is a local value at your socket.",
           "name": "How the station appears in Home Assistant. Defaults to the device name.",
           "breite": "Own map point for this station, e.g. 48.1. Rounded to about 10 km before sending. Leave empty for no own point.",
-          "laenge": "E.g. 9.8. Only together with the latitude."
+          "laenge": "E.g. 9.8. Only together with the latitude.",
+          "hoechstalter": "Some devices (e.g. HomeMatic IP) only report on change. “Automatic” picks a value from the measured update rate: 5 minutes for frequent reporters, longer otherwise. Values older than 5 minutes are sent once with their measurement time and count towards accuracy, not as a live value."
         }
+      },
+      "ergebnis": {
+        "title": "Check",
+        "description": "{bericht}\n\nPress “Submit” to save."
       }
     },
     "error": {
@@ -169,6 +179,7 @@
         "state": {
           "bereit": "Ready",
           "gesendet": "Sent",
+          "wartet": "Waiting for a new value",
           "kein_wert": "No valid reading",
           "schluessel_falsch": "Invalid key",
           "pausiert": "Station paused",
@@ -188,7 +199,19 @@
             "name": "Error"
           }
         }
+      },
+      "referenz": {
+        "name": "Grid frequency Freiburg"
+      },
+      "mittel": {
+        "name": "Community average"
       }
+    }
+  },
+  "issues": {
+    "selten": {
+      "title": "Device “{name}” reports too rarely",
+      "description": "For more than an hour “{name}” had no new value for the community grid network. The device probably only reports on change, or the value is older than allowed ({stunden} h).\n\nUnder Settings → Devices & services → myWerkzeug Mitmach-Messnetz → Configure → “Edit device” the assistant shows the update rate of all sensors and suggests ones that report more often, such as a Shelly plug or an inverter."
     }
   }
 }

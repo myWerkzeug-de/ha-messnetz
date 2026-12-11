@@ -18,8 +18,23 @@ Deutschland messen gemeinsam, wie stabil das Stromnetz gerade ist. Jede Station 
 - Status-Sensor je Station zeigt, ob die Meldungen ankommen
 - Sendetakt einstellbar (Standard 10 Sekunden), Messgeräte später bearbeiten (anderes Gerät oder andere Sensoren, Name, Kartenpunkt), hinzufügen oder entfernen
 - Je Messgerät ein eigener Kartenpunkt (Breite, Länge) oder der grobe Zuhause-Standort, beides auf etwa 10 km vergröbert, damit die Station auf der Karte erscheint
+- **Assistent mit Update-Rate:** Geräte und Sensoren sortiert nach der gemessenen Update-Rate der letzten 24 Stunden, mit Ampel; am Ende eine Prüfseite, die bei selten meldenden Geräten häufiger meldende Sensoren aus deinem Home Assistant vorschlägt
+- **Auch für Geräte, die nur bei Änderung melden** (z. B. HomeMatic IP): ältere Werte bis zum einstellbaren Höchstalter (bis 6 Stunden, „Automatisch“ nach Update-Rate) gehen genau einmal mit ihrer Messzeit an myWerkzeug.de und zählen für Archiv und Genauigkeit, nie als Live-Wert
+- Reparaturhinweis in Home Assistant, wenn ein Messgerät über eine Stunde keinen neuen Wert hatte
+- **Live-Karte im Dashboard** wie auf der Website: `type: custom:mywerkzeug-messnetz-karte`, dazu die Sensoren „Netzfrequenz Freiburg“ und „Community-Mittel“
 - Updates über HACS
 - Keine zusätzlichen Python-Pakete
+
+## Live-Karte im Dashboard
+
+Die Karte ist nach der Installation sofort verfügbar, ohne zusätzliche Ressource. Im Dashboard „Karte hinzufügen“ → „Mitmach-Messnetz“
+oder per YAML:
+
+```yaml
+type: custom:mywerkzeug-messnetz-karte
+```
+
+<img src="docs/ha-karte.webp" alt="Live-Karte des Mitmach-Messnetzes in Home Assistant" width="520">
 
 ## So sieht das Messnetz mit vielen Stationen aus
 
@@ -69,11 +84,16 @@ Jedes Gerät in Home Assistant, das einen Sensor für die Netzfrequenz (Gerätek
 Shelly Pro 3EM oder ESPHome-Geräte mit Messchip. Günstige Messsteckdosen messen weniger genau als Laborgeräte; ein gleichbleibender
 Versatz wird auf myWerkzeug.de herausgerechnet, bewertet wird die Streuung (Genauigkeitsampel).
 
+Am besten eignen sich Geräte, die **mindestens alle 5 Minuten** einen Wert liefern (im Assistenten 🟢), etwa Shelly-Messsteckdosen,
+Energiezähler, ESPHome-Geräte oder viele Wechselrichter. Manche Geräte melden nur bei einer Änderung, zum Beispiel die
+HomeMatic-IP-Schaltsteckdose HmIP-PSM-2. Sie funktionieren auch, erscheinen live auf der Karte aber nur kurz nach jeder Meldung.
+
 ## Was gesendet wird
 
 Nur Messwerte: `{"hz": 49.987, "v": 231.4}` mit dem Stationsschlüssel an `https://www.mywerkzeug.de/api/netz_messung.php`.
-Werte, die älter als 5 Minuten oder unplausibel sind (Frequenz außerhalb 47–53 Hz, Spannung außerhalb 180–270 V), werden nicht
-gesendet. Nach einem abgelehnten Schlüssel oder einer pausierten Station wartet die Integration 5 Minuten bis zum nächsten Versuch.
+Werte bis 5 Minuten gehen im Sendetakt als Live-Wert. Ältere Werte bis zum Höchstalter des Messgeräts gehen genau einmal mit ihrer
+Messzeit (`"ts"`, Unix-Sekunden). Ältere oder unplausible Werte (Frequenz außerhalb 47–53 Hz, Spannung außerhalb 180–270 V) werden
+nicht gesendet. Für die Karte holt die Integration alle 30 Sekunden die öffentlichen Messnetz-Daten (ohne Schlüssel). Nach einem abgelehnten Schlüssel oder einer pausierten Station wartet die Integration 5 Minuten bis zum nächsten Versuch.
 Nur wenn du unter „Konfigurieren → Messgerät bearbeiten“ einen Punkt einträgst oder unter „Sendetakt und Standort“ den Zuhause-Standort einschaltest,
 kommen `breite` und `laenge` dazu, **vor dem Senden auf 0,1° gerundet** (rund 10 km), höchstens einmal pro Stunde. Ein eigener Kartenpunkt hat Vorrang.
 Auf myWerkzeug.de wählst du unter „Meine Messstationen“ je Station, ob der Punkt vom Messgerät übernommen wird oder ob du ihn dort selbst eingibst.

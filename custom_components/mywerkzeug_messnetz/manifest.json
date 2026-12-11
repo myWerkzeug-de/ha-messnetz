@@ -10,6 +10,11 @@
   "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/myWerkzeug-de/ha-messnetz/issues",
   "requirements": [],
-  "version": "1.0.1",
-  "single_config_entry": true
+  "version": "1.1.0",
+  "single_config_entry": true,
+  "after_dependencies": [
+    "frontend",
+    "http",
+    "recorder"
+  ]
 }

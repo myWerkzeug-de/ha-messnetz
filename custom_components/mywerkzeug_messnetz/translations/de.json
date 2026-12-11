@@ -11,16 +11,18 @@
           "spannung": "Spannung melden",
           "name": "Name der Station (optional)",
           "breite": "Breitengrad für die Karte (optional)",
-          "laenge": "Längengrad für die Karte (optional)"
+          "laenge": "Längengrad für die Karte (optional)",
+          "hoechstalter": "Ältere Werte annehmen bis"
         },
         "data_description": {
           "schluessel": "Beginnt mit mw_. Du erhältst ihn unter „Meine Messstationen“ auf myWerkzeug.de, je Messgerät ein eigener Schlüssel.",
-          "geraet": "Gezeigt werden Geräte mit Frequenz- oder Spannungssensor, etwa eine Shelly-Messsteckdose. Leer lassen, um die Sensoren selbst auszuwählen.",
+          "geraet": "Sortiert nach der gemessenen Update-Rate der letzten 24 Stunden, die besten oben: 🟢 mindestens alle 5 Minuten, 🟡 bis 30 Minuten, 🔴 seltener, ⚪ kein Verlauf. Leer lassen, um die Sensoren selbst auszuwählen.",
           "frequenz": "Die Frequenz ist im ganzen Verbundnetz gleich und wird mit Freiburg verglichen.",
           "spannung": "Die Spannung ist ein örtlicher Wert an deiner Steckdose.",
           "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename.",
           "breite": "Eigener Punkt dieser Station auf der Karte, zum Beispiel 48,1. Wird vor dem Senden auf rund 10 km gerundet. Leer lassen: kein eigener Punkt.",
-          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad."
+          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad.",
+          "hoechstalter": "Manche Geräte (z. B. HomeMatic IP) melden nur bei einer Änderung. „Automatisch“ wählt nach der gemessenen Update-Rate: bei häufigen Meldungen 5 Minuten, sonst länger. Werte älter als 5 Minuten gehen einmal mit ihrer Messzeit an myWerkzeug.de und zählen für die Genauigkeit, nicht als Live-Wert."
         }
       },
       "zuordnen": {
@@ -34,7 +36,7 @@
       },
       "weiter": {
         "title": "Messgerät gespeichert",
-        "description": "{anzahl} von höchstens {max} Messgeräten eingerichtet.",
+        "description": "{anzahl} von höchstens {max} Messgeräten eingerichtet.\n\n{bericht}",
         "menu_options": {
           "user": "Weiteres Messgerät hinzufügen",
           "fertig": "Fertig"
@@ -92,16 +94,18 @@
           "spannung": "Spannung melden",
           "name": "Name der Station (optional)",
           "breite": "Breitengrad für die Karte (optional)",
-          "laenge": "Längengrad für die Karte (optional)"
+          "laenge": "Längengrad für die Karte (optional)",
+          "hoechstalter": "Ältere Werte annehmen bis"
         },
         "data_description": {
           "schluessel": "Beginnt mit mw_. Du erhältst ihn unter „Meine Messstationen“ auf myWerkzeug.de, je Messgerät ein eigener Schlüssel.",
-          "geraet": "Gezeigt werden Geräte mit Frequenz- oder Spannungssensor, etwa eine Shelly-Messsteckdose. Leer lassen, um die Sensoren selbst auszuwählen.",
+          "geraet": "Sortiert nach der gemessenen Update-Rate der letzten 24 Stunden, die besten oben: 🟢 mindestens alle 5 Minuten, 🟡 bis 30 Minuten, 🔴 seltener, ⚪ kein Verlauf. Leer lassen, um die Sensoren selbst auszuwählen.",
           "frequenz": "Die Frequenz ist im ganzen Verbundnetz gleich und wird mit Freiburg verglichen.",
           "spannung": "Die Spannung ist ein örtlicher Wert an deiner Steckdose.",
           "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename.",
           "breite": "Eigener Punkt dieser Station auf der Karte, zum Beispiel 48,1. Wird vor dem Senden auf rund 10 km gerundet. Leer lassen: kein eigener Punkt.",
-          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad."
+          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad.",
+          "hoechstalter": "Manche Geräte (z. B. HomeMatic IP) melden nur bei einer Änderung. „Automatisch“ wählt nach der gemessenen Update-Rate: bei häufigen Meldungen 5 Minuten, sonst länger. Werte älter als 5 Minuten gehen einmal mit ihrer Messzeit an myWerkzeug.de und zählen für die Genauigkeit, nicht als Live-Wert."
         }
       },
       "zuordnen": {
@@ -136,16 +140,22 @@
           "spannung": "Spannung melden",
           "name": "Name der Station (optional)",
           "breite": "Breitengrad für die Karte (optional)",
-          "laenge": "Längengrad für die Karte (optional)"
+          "laenge": "Längengrad für die Karte (optional)",
+          "hoechstalter": "Ältere Werte annehmen bis"
         },
         "data_description": {
-          "geraet": "Gezeigt werden Geräte mit Frequenz- oder Spannungssensor, etwa eine Shelly-Messsteckdose. Leer lassen, um die Sensoren selbst auszuwählen.",
+          "geraet": "Sortiert nach der gemessenen Update-Rate der letzten 24 Stunden, die besten oben: 🟢 mindestens alle 5 Minuten, 🟡 bis 30 Minuten, 🔴 seltener, ⚪ kein Verlauf. Leer lassen, um die Sensoren selbst auszuwählen.",
           "frequenz": "Die Frequenz ist im ganzen Verbundnetz gleich und wird mit Freiburg verglichen.",
           "spannung": "Die Spannung ist ein örtlicher Wert an deiner Steckdose.",
           "name": "So erscheint die Station in Home Assistant. Ohne Angabe gilt der Gerätename.",
           "breite": "Eigener Punkt dieser Station auf der Karte, zum Beispiel 48,1. Wird vor dem Senden auf rund 10 km gerundet. Leer lassen: kein eigener Punkt.",
-          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad."
+          "laenge": "Zum Beispiel 9,8. Nur zusammen mit dem Breitengrad.",
+          "hoechstalter": "Manche Geräte (z. B. HomeMatic IP) melden nur bei einer Änderung. „Automatisch“ wählt nach der gemessenen Update-Rate: bei häufigen Meldungen 5 Minuten, sonst länger. Werte älter als 5 Minuten gehen einmal mit ihrer Messzeit an myWerkzeug.de und zählen für die Genauigkeit, nicht als Live-Wert."
         }
+      },
+      "ergebnis": {
+        "title": "Prüfung",
+        "description": "{bericht}\n\nMit „Absenden“ speichern."
       }
     },
     "error": {
@@ -169,6 +179,7 @@
         "state": {
           "bereit": "Bereit",
           "gesendet": "Gesendet",
+          "wartet": "Wartet auf neuen Wert",
           "kein_wert": "Kein gültiger Messwert",
           "schluessel_falsch": "Schlüssel ungültig",
           "pausiert": "Station pausiert",
@@ -188,7 +199,19 @@
             "name": "Fehler"
           }
         }
+      },
+      "referenz": {
+        "name": "Netzfrequenz Freiburg"
+      },
+      "mittel": {
+        "name": "Community-Mittel"
       }
+    }
+  },
+  "issues": {
+    "selten": {
+      "title": "Messgerät „{name}“ meldet zu selten",
+      "description": "Seit über einer Stunde hatte „{name}“ keinen neuen Wert für das Mitmach-Messnetz. Das Gerät meldet vermutlich nur bei einer Änderung, oder der Wert ist älter als erlaubt ({stunden} h).\n\nUnter Einstellungen → Geräte & Dienste → myWerkzeug Mitmach-Messnetz → Konfigurieren → „Messgerät bearbeiten“ zeigt der Assistent die Update-Rate aller Sensoren und schlägt häufiger meldende vor, zum Beispiel eine Shelly-Messsteckdose oder einen Wechselrichter."
     }
   }
 }
